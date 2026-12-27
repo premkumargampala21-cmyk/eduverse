@@ -131,16 +131,16 @@ function parseJsonSafe(raw: string | undefined): Record<string, unknown> | null 
 
 function formatGeminiError(err: unknown): { status: number; message: string } {
   const rawMessage = err instanceof Error ? err.message : String(err);
-  if (/API_KEY_INVALID|invalid api key|PERMISSION_DENIED|\b403\b/i.test(rawMessage)) {
+  if (/API_KEY_INVALID|API key not valid|invalid api key|UNAUTHENTICATED|PERMISSION_DENIED|\b401\b|\b403\b/i.test(rawMessage)) {
     return {
       status: 502,
-      message: 'The AI service could not verify the configured Gemini API key. Please check Settings > Secrets.',
+      message: 'The configured Gemini API key appears invalid or lacks permission. Please verify GEMINI_API_KEY in Settings > Secrets.',
     };
   }
-  if (/RESOURCE_EXHAUSTED|\b429\b|quota/i.test(rawMessage)) {
+  if (/RESOURCE_EXHAUSTED|\b429\b|quota|rate limit/i.test(rawMessage)) {
     return {
       status: 429,
-      message: 'AI tutor rate limit reached. Please wait a moment and try again.',
+      message: 'AI tutor quota or rate limit reached. Please wait a moment and try again.',
     };
   }
   if (/NOT_FOUND|\b404\b/i.test(rawMessage)) {
@@ -149,9 +149,21 @@ function formatGeminiError(err: unknown): { status: number; message: string } {
       message: 'The requested Gemini model is temporarily unavailable. Please try again later.',
     };
   }
+  if (/ETIMEDOUT|ECONNRESET|ENOTFOUND|ECONNREFUSED|fetch failed|network|timeout|aborted/i.test(rawMessage)) {
+    return {
+      status: 504,
+      message: 'Network timeout while contacting the AI tutor. Please check your connection and try again.',
+    };
+  }
+  if (/\b(500|502|503|504)\b|INTERNAL|UNAVAILABLE|overloaded/i.test(rawMessage)) {
+    return {
+      status: 503,
+      message: 'The Gemini AI service is temporarily busy. Please try again in a few seconds.',
+    };
+  }
   return {
     status: 502,
-    message: 'EDU AI could not complete that request right now. Please try again.',
+    message: 'EDUVERSE AI could not complete that request right now. Please try again.',
   };
 }
 
@@ -545,6 +557,19 @@ const FIVE_CARD_LESSON_SCHEMA = {
 async function createApp() {
   const app = express();
   app.use(express.json({ limit: '8mb' }));
+  app.use((err: { status?: number; type?: string }, _req: Request, res: Response, next: express.NextFunction) => {
+    if (err?.type === 'entity.too.large' || err?.status === 413) {
+      res.status(413).json({
+        error: 'Image is too large. Please upload or paste an image smaller than 4.5 MB.',
+      });
+      return;
+    }
+    if (err instanceof SyntaxError && err?.status === 400) {
+      res.status(400).json({ error: 'Invalid request data. Please try again.' });
+      return;
+    }
+    next(err);
+  });
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({
@@ -667,8 +692,9 @@ async function createApp() {
     }
 
     const topicId = sanitizeText(req.body?.topicId, 80);
-    const topicTitle = sanitizeText(req.body?.topicTitle, 120) || 'this topic';
-    const topicSummary = sanitizeText(req.body?.topicSummary, 600);
+    const topicTitle = sanitizeText(req.body?.topicTitle, 140) || 'this topic';
+    const chapterTitle = sanitizeText(req.body?.chapterTitle, 140);
+    const topicSummary = sanitizeText(req.body?.topicSummary, 1600);
     const subject = sanitizeText(req.body?.subject, 80) || 'Science';
     const classBand = sanitizeClassBand(req.body?.classBand);
     const mode = sanitizeText(req.body?.mode, 32) || 'ask';
@@ -688,23 +714,23 @@ async function createApp() {
 
     const historyInput = Array.isArray(req.body?.history)
       ? (req.body.history as Array<{ role?: unknown; text?: unknown }>)
-          .slice(-6)
+          .slice(-14)
           .filter(
             (m) =>
               (m?.role === 'user' || m?.role === 'assistant') &&
               typeof m?.text === 'string' &&
               m.text.trim().length > 0
           )
-          .map((m) => `${m.role === 'user' ? 'Student' : 'EDU AI'}: ${String(m.text).slice(0, 400)}`)
+          .map((m) => `${m.role === 'user' ? 'Student' : 'EDUVERSE AI'}: ${String(m.text).slice(0, 700)}`)
           .join('\n')
       : '';
 
     const modeInstructions: Record<string, string> = {
-      simpler: `Explain "${topicTitle}" in an even simpler, friendly way with a relatable analogy.`,
+      simpler: `Explain "${topicTitle}" in an even simpler, friendly way with a relatable everyday analogy.`,
       more_examples: `Give 3 fresh real-life and textbook-style worked examples for "${topicTitle}" with simple steps.`,
       diagram: `Set includeDiagram to true and create a clear labeled educational diagram for "${topicTitle}" with concise explanation.`,
       quiz_me: `Ask one engaging multiple-choice check question about "${topicTitle}" by filling miniQuizQuestion, miniQuizOptions (4 choices), and miniQuizAnswerIndex (0-3), along with a friendly encouraging intro.`,
-      ask: message || `Help the student understand the attached photo related to "${topicTitle}".`,
+      ask: message || `Carefully inspect the attached textbook photo, diagram, or question and explain it step by step clearly.`,
     };
 
     const languageInstruction =
@@ -713,15 +739,20 @@ async function createApp() {
         : 'CRITICAL LANGUAGE RULE (STRICT): Write EVERY text field ENTIRELY in clear, simple English. NEVER switch to Telugu or any other language.';
 
     const systemInstruction = [
-      'You are EDU Bot, the friendly 3D robot tutor sitting beside the student on an interactive lesson page in EDUVERSE.',
+      'You are EDUVERSE AI, a warm, knowledgeable school tutor sitting at the end of every lesson page in EDUVERSE.',
       classBandDescriptor(classBand),
       languageInstruction,
-      `Current topic: ${topicTitle} (ID: ${topicId || 'custom'}, Subject: ${subject}).`,
-      topicSummary ? `Lesson summary: ${topicSummary}` : '',
-      'If the student attaches a textbook picture, examine every detail carefully and solve or explain it step by step.',
+      `Current subject: ${subject}.`,
+      chapterTitle ? `Current chapter: ${chapterTitle}.` : '',
+      `Current topic: ${topicTitle} (ID: ${topicId || 'custom'}).`,
+      topicSummary ? `Displayed lesson explanation & context:\n${topicSummary}` : '',
+      'Use the current topic context to answer doubts accurately, AND gladly answer questions from other school subjects if the student asks them.',
+      'For follow-up questions, carefully read the recent conversation history so your answer builds directly on earlier turns.',
+      'If the student uploads or pastes (Ctrl+V) a textbook photo, diagram, or math/science question, inspect every detail carefully and answer step by step.',
+      'When clarifying doubts: explain difficult concepts in simple language, clarify scientific terms and labelled diagram parts, give clear examples when helpful, and gently correct any misunderstandings.',
       'Only set includeDiagram to true when the student asks for a diagram/picture/visual or mode is "diagram".',
       'Always fill miniQuizQuestion with "" and miniQuizAnswerIndex with -1 unless mode is "quiz_me" or the student asks to be quizzed.',
-      'Keep replies warm, structured, clear, step-by-step, and age-appropriate.',
+      'Keep replies warm, accurate, structured, step-by-step, and age-appropriate.',
     ]
       .filter(Boolean)
       .join('\n');

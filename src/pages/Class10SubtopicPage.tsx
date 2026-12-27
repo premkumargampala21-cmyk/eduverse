@@ -8,10 +8,14 @@ import {
 } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { Class10Illustration } from '../components/Class10Illustration';
+import { EduAIAssistant } from '../components/EduAIAssistant';
+import { MathFormula } from '../components/MathFormula';
+import { MATH_DIAGRAM_CAPTIONS, MathTopicDiagram } from '../components/MathTopicDiagram';
 import { SafeImage } from '../components/SafeImage';
 import { SubtopicDiagram } from '../components/SubtopicDiagram';
 import { ThreeViewer } from '../components/ThreeViewer';
 import { TopicCardIllustration } from '../components/TopicCardIllustration';
+import { TopicPartsSection } from '../components/TopicPartsSection';
 import {
   getSubtopicById,
   type SubtopicSpec,
@@ -19,6 +23,7 @@ import {
 } from '../data/class10Subtopics';
 import { getDefaultDimensions } from '../data/mathMeasurements';
 import { getSem1TopicById, isSem1Class } from '../data/sem1Syllabus';
+import { getTopicParts } from '../data/topicParts';
 import { getTopicById } from '../data/topics';
 import type {
   BilingualLessonResponse,
@@ -33,19 +38,9 @@ import {
   buildBaselineFiveCardFromClass10,
   buildBaselineFiveCardFromSem1,
 } from '../utils/fiveCardContent';
+import { getMathVisualKey, isTrue3DMathTopic } from '../utils/mathTopicsMeta';
 
 const SUBTOPIC_LESSON_CACHE = new Map<string, FiveCardLesson>();
-
-const VISUAL_3D_SHAPES = new Set([
-  'cone',
-  'cylinder',
-  'sphere',
-  'hemisphere',
-  'cube',
-  'cuboid',
-  'prism',
-  'pyramid',
-]);
 
 interface Class10SubtopicPageProps {
   classBand: ClassBand;
@@ -66,26 +61,21 @@ interface Class10SubtopicPageProps {
   onNavigate: (route: PageRoute) => void;
 }
 
-function renderSubtopicVisual(
+function renderSingleSubtopicVisual(
   visual: SubtopicVisual,
-  subtopic: SubtopicSpec,
-  idx: number
+  subtopic: SubtopicSpec
 ) {
   if (visual.kind === 'model-3d' && visual.modelType) {
     return (
-      <figure
-        key={`${subtopic.id}-vis-${idx}`}
-        className="rounded-xl overflow-hidden border border-slate-200 bg-white flex flex-col m-0"
-      >
-        <div className="h-72 sm:h-80 w-full bg-[#EDF1F8]">
+      <figure className="rounded-xl overflow-hidden border border-slate-200 bg-white flex flex-col m-0">
+        <div className="w-full p-2.5 bg-[#EDF1F8]">
           <ThreeViewer
             modelType={visual.modelType}
             title={subtopic.title}
-            hint="Drag to rotate · Scroll to zoom"
             compact
           />
         </div>
-        <figcaption className="px-4 py-2.5 text-xs font-medium text-slate-600 bg-white border-t border-slate-200">
+        <figcaption className="relative z-10 px-4 py-3 text-xs font-medium text-slate-600 bg-white border-t border-slate-200 leading-relaxed">
           {visual.caption}
         </figcaption>
       </figure>
@@ -94,15 +84,12 @@ function renderSubtopicVisual(
 
   if (visual.kind === 'photo' && visual.src) {
     return (
-      <figure
-        key={`${subtopic.id}-vis-${idx}`}
-        className="rounded-xl overflow-hidden border border-slate-200 bg-white flex flex-col m-0"
-      >
-        <div className="aspect-[16/10] w-full overflow-hidden bg-slate-100">
+      <figure className="rounded-xl overflow-hidden border border-slate-200 bg-white flex flex-col m-0">
+        <div className="aspect-[16/9] w-full overflow-hidden bg-slate-50">
           <SafeImage
             src={visual.src}
             alt={visual.alt || visual.caption}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-contain bg-white"
             fallbackTitle={subtopic.title}
             fallbackNode={
               <SubtopicDiagram subtopic={subtopic} kind="concept-grid" />
@@ -118,11 +105,8 @@ function renderSubtopicVisual(
 
   if (visual.kind === 'illustration' && visual.illustrationKind) {
     return (
-      <figure
-        key={`${subtopic.id}-vis-${idx}`}
-        className="rounded-xl overflow-hidden border border-slate-200 bg-white flex flex-col m-0"
-      >
-        <div className="aspect-[16/10] w-full overflow-hidden bg-slate-50">
+      <figure className="rounded-xl overflow-hidden border border-slate-200 bg-white flex flex-col m-0">
+        <div className="aspect-[16/9] w-full overflow-hidden bg-slate-50">
           <Class10Illustration
             kind={visual.illustrationKind}
             alt={visual.alt || visual.caption}
@@ -136,11 +120,8 @@ function renderSubtopicVisual(
   }
 
   return (
-    <figure
-      key={`${subtopic.id}-vis-${idx}`}
-      className="rounded-xl overflow-hidden border border-slate-200 bg-white flex flex-col m-0"
-    >
-      <div className="aspect-[16/10] w-full overflow-hidden bg-white">
+    <figure className="rounded-xl overflow-hidden border border-slate-200 bg-white flex flex-col m-0">
+      <div className="aspect-[16/9] w-full overflow-hidden bg-white">
         <SubtopicDiagram subtopic={subtopic} kind={visual.kind} />
       </div>
       <figcaption className="px-4 py-2.5 text-xs font-medium text-slate-600 bg-white border-t border-slate-200">
@@ -157,6 +138,7 @@ export function Class10SubtopicPage({
   chapterId,
   subtopicId,
   onMarkViewed,
+  onAiUsed,
   onNavigate,
 }: Class10SubtopicPageProps) {
   const sem1Mode = isSem1Class(classNumber);
@@ -180,6 +162,7 @@ export function Class10SubtopicPage({
   const [lessonError, setLessonError] = useState('');
 
   const isMath = subject === 'mathematics';
+  const isSocial = subject === 'social-studies';
   const subjectLabel = getSubjectTitle(subject);
   const chapterLabel = chapter ? getTopicTitle(chapter.title) : '';
 
@@ -199,17 +182,23 @@ export function Class10SubtopicPage({
     (sem1Topic ? sem1Topic.formula : class10Sub?.formula) ?? undefined;
   const hasFormula = Boolean(rawFormula && rawFormula.trim());
 
+  const topicParts = useMemo(
+    () => (isSocial ? [] : getTopicParts(progressKey, chapterId)),
+    [isSocial, progressKey, chapterId]
+  );
+
   const topicSummaryForApi = useMemo(() => {
     if (sem1Topic) {
       return `${sem1Topic.intro} ${sem1Topic.explanation.join(' ')} Example: ${sem1Topic.example} Real life: ${sem1Topic.realLife.join(' ')}`;
     }
     if (class10Sub) {
+      const partText = topicParts.map((p) => `${p.name}: ${p.explanation}`).join('; ');
       return `${class10Sub.definition} Key concepts: ${class10Sub.keyConcepts
         .map((c) => `${c.name}: ${c.detail}`)
-        .join(' ')} ${class10Sub.howItWorks} Examples: ${class10Sub.examples.join(' ')}`;
+        .join(' ')} ${partText ? `Parts: ${partText}` : ''} ${class10Sub.howItWorks} Examples: ${class10Sub.examples.join(' ')}`;
     }
     return '';
-  }, [class10Sub, sem1Topic]);
+  }, [class10Sub, sem1Topic, topicParts]);
 
   const fetchLesson = async (force = false) => {
     if (!englishTitle) return;
@@ -234,17 +223,29 @@ export function Class10SubtopicPage({
           topicSummary: topicSummaryForApi,
         }),
       });
-      const json = (await res.json()) as BilingualLessonResponse & { error?: string };
+      const raw = await res.text();
+      let json: (BilingualLessonResponse & { error?: string }) | null = null;
+      if (raw) {
+        try {
+          json = JSON.parse(raw) as BilingualLessonResponse & { error?: string };
+        } catch {
+          throw new Error('Could not load the lesson right now. Please try again.');
+        }
+      }
       if (!res.ok || !json?.lesson) {
         throw new Error(json?.error || 'Could not load the lesson right now.');
       }
       SUBTOPIC_LESSON_CACHE.set(cacheKey, json.lesson);
       setCachedLesson(json.lesson);
     } catch (err) {
+      const isNetworkErr =
+        err instanceof TypeError && /fetch|network/i.test(err.message);
       setLessonError(
-        err instanceof Error
-          ? err.message
-          : 'Could not load explanation. Please retry.'
+        isNetworkErr
+          ? 'Network error while loading explanation. Please check your connection and retry.'
+          : err instanceof Error
+            ? err.message
+            : 'Could not load explanation. Please retry.'
       );
     } finally {
       setLoadingLesson(false);
@@ -269,7 +270,19 @@ export function Class10SubtopicPage({
 
   const modelKey = sem1Topic?.modelType ?? chapter?.modelType;
   const showMath3DInVisual =
-    isMath && Boolean(modelKey && VISUAL_3D_SHAPES.has(modelKey));
+    isMath && isTrue3DMathTopic(sem1Topic ? sem1Topic.id : progressKey, modelKey);
+  const mathVisualKey = useMemo(
+    () =>
+      isMath
+        ? getMathVisualKey({
+            id: sem1Topic ? sem1Topic.id : progressKey,
+            chapterId,
+            title: englishTitle,
+            modelType: modelKey,
+          })
+        : null,
+    [isMath, sem1Topic, progressKey, chapterId, englishTitle, modelKey]
+  );
 
   const defaultDims = useMemo(() => {
     if (showMath3DInVisual && modelKey) {
@@ -317,26 +330,63 @@ export function Class10SubtopicPage({
         detail: c.detail,
       }));
 
-  // Avoid showing random 3D models on non-3D topics
-  const uniqueClass10Visuals = (() => {
-    if (!class10Sub) return [];
-    const seen = new Set<string>();
-    return class10Sub.visuals.filter((v) => {
+  // Pick strictly ONE primary visual per topic (prioritizing topic-specific photo > illustration > diagram)
+  const primaryClass10Visual = (() => {
+    if (!class10Sub) return null;
+    const valid = class10Sub.visuals.filter((v) => {
       if (v.kind === 'model-3d') {
-        return isMath && Boolean(v.modelType && VISUAL_3D_SHAPES.has(v.modelType));
-      }
-      if (v.kind === 'photo' && v.src) {
-        if (seen.has(v.src)) return false;
-        seen.add(v.src);
+        return isMath && isTrue3DMathTopic(progressKey, v.modelType);
       }
       return true;
     });
+    return (
+      valid.find((v) => v.kind === 'photo' && v.src) ??
+      valid.find((v) => v.kind === 'illustration' && v.illustrationKind) ??
+      valid[0] ??
+      null
+    );
+  })();
+
+  const importantTerms = (() => {
+    if (class10Sub?.keyConcepts?.length) {
+      return class10Sub.keyConcepts.slice(0, 6).map((c) => ({
+        term: c.name,
+        meaning: c.detail,
+      }));
+    }
+    if (activeLesson?.card2.subtopics?.length) {
+      return activeLesson.card2.subtopics.slice(0, 6).map((s) => ({
+        term: s.name,
+        meaning: s.explanation,
+      }));
+    }
+    return labelsForVisual.slice(0, 6).map((l) => ({
+      term: l.name,
+      meaning: l.detail,
+    }));
   })();
 
   const displayTitle =
     isTe && activeLesson?.topicName
       ? activeLesson.topicName
       : localizedTopicTitle;
+
+  // Dynamic sequential section numbering
+  // Mathematics order: 1 Title -> 2 Visual -> 3 Definition -> 4 Formula -> 5 Variables -> 6 Detailed -> 7 How It Works -> 8 Solved Example -> 9 Practical Application -> 10 AI Tutor
+  let secNum = 2; // 1 = Topic Name, 2 = Single Topic Image
+  const defNum = ++secNum;
+  const hasMathVars =
+    isMath && Boolean(activeLesson?.card1.symbolExplanations?.length);
+  const formulaNum = hasFormula ? ++secNum : 0;
+  const varsNum = hasMathVars ? ++secNum : 0;
+  const termsNum = !isMath && importantTerms.length > 0 ? ++secNum : 0;
+  const partsNum = !isMath && topicParts.length > 0 ? ++secNum : 0;
+  const detailNum = ++secNum;
+  const howNum = ++secNum;
+  const examplesNum = ++secNum;
+  const appsNum =
+    isMath && activeLesson && activeLesson.card4.applications.length > 0 ? ++secNum : 0;
+  const aiNum = ++secNum;
 
   const teluguWaitBlock = isLoadingTe ? (
     <div className="py-6 flex items-center gap-3 text-slate-600">
@@ -361,7 +411,6 @@ export function Class10SubtopicPage({
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
-      {/* Breadcrumbs + Back Navigation */}
       <Breadcrumbs
         items={[
           { label: t.navHome, onClick: () => onNavigate({ name: 'home' }) },
@@ -405,7 +454,6 @@ export function Class10SubtopicPage({
         backLabel={chapterLabel || t.backToSubtopics}
       />
 
-      {/* Clean Textbook Reading Surface — Exact 7 Sections */}
       <article className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         {/* 1. TOPIC NAME */}
         <header className="px-6 sm:px-9 pt-7 pb-6 border-b border-slate-200 flex flex-wrap items-start justify-between gap-4">
@@ -413,7 +461,7 @@ export function Class10SubtopicPage({
             <p className="text-xs font-semibold text-[#1E40AF] uppercase tracking-wider">
               {getClassLabel(classNumber)} · {subjectLabel} · {chapterLabel}
             </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
+            <h1 className="edu-topic-title font-display font-bold text-slate-900 tracking-tight">
               {displayTitle}
             </h1>
           </div>
@@ -456,11 +504,11 @@ export function Class10SubtopicPage({
           </div>
         </header>
 
-        {/* 2. RELEVANT TOPIC IMAGE */}
-        <section className="px-6 sm:px-9 py-7 border-b border-slate-200 space-y-5">
+        {/* 2. EXACTLY ONE RELEVANT EDUCATIONAL IMAGE */}
+        <section className="px-6 sm:px-9 py-7 border-b border-slate-200 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-display text-xl font-semibold text-slate-900">
-              {isTe ? '2. సంబంధిత చిత్రం' : '2. Relevant Topic Image'}
+              {isTe ? '2. సంబంధిత చిత్రం' : '2. Topic Visual'}
             </h2>
             {showMath3DInVisual && modelKey && (
               <button
@@ -478,138 +526,179 @@ export function Class10SubtopicPage({
           </div>
 
           {showMath3DInVisual && modelKey ? (
-            <div className="grid sm:grid-cols-2 gap-4 items-start">
-              <figure className="rounded-xl overflow-hidden border border-slate-200 bg-white m-0">
-                <div className="h-64 sm:h-72 w-full bg-[#EDF1F8]">
-                  <ThreeViewer
-                    modelType={modelKey}
-                    title={localizedTopicTitle}
-                    hint={t.visualsCaptionDrag}
-                    dimensions={defaultDims?.dimensions}
-                    unit={defaultDims?.unit}
-                    compact
-                  />
-                </div>
-                <figcaption className="px-3.5 py-2.5 text-xs font-medium text-slate-600 border-t border-slate-200">
-                  {isTe
-                    ? `${localizedTopicTitle} — 360° తిప్పి కొలతలను గమనించండి.`
-                    : `Interactive 3D model of ${localizedTopicTitle} — drag to rotate and zoom.`}
-                </figcaption>
-              </figure>
-              <TopicCardIllustration
-                title={englishTitle}
-                subject={subject}
-                labels={labelsForVisual}
-                variant="diagram"
-                topicId={progressKey}
-                modelType={modelKey}
-                showCaption
-              />
-            </div>
+            <figure className="rounded-xl overflow-hidden border border-slate-200 bg-white flex flex-col m-0">
+              <div className="w-full p-3 bg-[#EDF1F8]">
+                <ThreeViewer
+                  modelType={modelKey}
+                  title={localizedTopicTitle}
+                  dimensions={defaultDims?.dimensions}
+                  unit={defaultDims?.unit}
+                  compact
+                />
+              </div>
+              <figcaption className="relative z-10 px-4 py-3 text-xs sm:text-sm font-medium text-slate-600 bg-white border-t border-slate-200 leading-relaxed">
+                {isTe
+                  ? `${localizedTopicTitle} — 360° తిప్పి కొలతలను గమనించండి.`
+                  : `Interactive 3D model of ${localizedTopicTitle} — drag to rotate and zoom.`}
+              </figcaption>
+            </figure>
+          ) : isMath && mathVisualKey ? (
+            <figure className="rounded-xl overflow-hidden border border-slate-200 bg-white flex flex-col m-0">
+              <div className="aspect-[16/9] w-full overflow-hidden bg-white p-2 sm:p-4">
+                <MathTopicDiagram visualKey={mathVisualKey} title={localizedTopicTitle} />
+              </div>
+              <figcaption className="px-4 py-3 text-xs sm:text-sm font-medium text-slate-600 bg-slate-50 border-t border-slate-200 leading-relaxed">
+                {MATH_DIAGRAM_CAPTIONS[mathVisualKey]}
+              </figcaption>
+            </figure>
           ) : sem1Topic?.photo ? (
-            <div className="grid sm:grid-cols-2 gap-4 items-start">
-              <figure className="rounded-xl overflow-hidden border border-slate-200 bg-white m-0">
-                <div className="aspect-[16/10] w-full overflow-hidden bg-slate-100">
-                  <SafeImage
-                    src={sem1Topic.photo}
-                    alt={localizedTopicTitle}
-                    className="w-full h-full object-cover"
-                    fallbackTitle={localizedTopicTitle}
-                    fallbackNode={
-                      <TopicCardIllustration
-                        title={englishTitle}
-                        subject={subject}
-                        labels={labelsForVisual}
-                        variant="thumb"
-                        topicId={progressKey}
-                        modelType={modelKey}
-                      />
-                    }
-                  />
-                </div>
-                <figcaption className="px-3.5 py-2.5 text-xs font-medium text-slate-600 border-t border-slate-200">
-                  {isTe
-                    ? `${localizedTopicTitle} — పాఠ్యాంశ చిత్రం.`
-                    : `Topic visual illustrating ${localizedTopicTitle}.`}
-                </figcaption>
-              </figure>
-              <TopicCardIllustration
-                title={englishTitle}
-                subject={subject}
-                labels={labelsForVisual}
-                variant="diagram"
-                topicId={progressKey}
-                modelType={modelKey}
-                showCaption
-              />
-            </div>
-          ) : uniqueClass10Visuals.length > 0 && class10Sub ? (
-            <div
-              className={`grid gap-4 ${
-                uniqueClass10Visuals.length > 1 ? 'sm:grid-cols-2' : 'grid-cols-1'
-              }`}
-            >
-              {uniqueClass10Visuals
-                .slice(0, 2)
-                .map((v, i) => renderSubtopicVisual(v, class10Sub, i))}
-            </div>
+            <figure className="rounded-xl overflow-hidden border border-slate-200 bg-white m-0">
+              <div className="aspect-[16/9] w-full overflow-hidden bg-slate-50">
+                <SafeImage
+                  src={sem1Topic.photo}
+                  alt={localizedTopicTitle}
+                  className="w-full h-full object-contain bg-white"
+                  fallbackTitle={localizedTopicTitle}
+                  fallbackNode={
+                    <TopicCardIllustration
+                      title={englishTitle}
+                      subject={subject}
+                      labels={labelsForVisual}
+                      variant="thumb"
+                      topicId={progressKey}
+                      modelType={modelKey}
+                    />
+                  }
+                />
+              </div>
+              <figcaption className="px-4 py-2.5 text-xs font-medium text-slate-600 border-t border-slate-200">
+                {isTe
+                  ? `${localizedTopicTitle} — పాఠ్యాంశ చిత్రం.`
+                  : localizedTopicTitle}
+              </figcaption>
+            </figure>
+          ) : primaryClass10Visual && class10Sub ? (
+            renderSingleSubtopicVisual(primaryClass10Visual, class10Sub)
           ) : (
-            <div className="grid sm:grid-cols-2 gap-4">
-              <TopicCardIllustration
-                title={englishTitle}
-                subject={subject}
-                labels={labelsForVisual}
-                variant="intro"
-                topicId={progressKey}
-                modelType={modelKey}
-                showCaption
-              />
-              <TopicCardIllustration
-                title={englishTitle}
-                subject={subject}
-                labels={labelsForVisual}
-                variant="diagram"
-                topicId={progressKey}
-                modelType={modelKey}
-                showCaption
-              />
-            </div>
+            <TopicCardIllustration
+              title={englishTitle}
+              subject={subject}
+              labels={labelsForVisual}
+              variant="intro"
+              topicId={progressKey}
+              modelType={modelKey}
+              showCaption
+            />
           )}
         </section>
 
         {/* 3. DEFINITION */}
         <section className="px-6 sm:px-9 py-7 border-b border-slate-200 space-y-3">
           <h2 className="font-display text-xl font-semibold text-slate-900">
-            {isTe ? '3. నిర్వచనం' : '3. Definition'}
+            {isTe ? `${defNum}. నిర్వచనం` : `${defNum}. Definition`}
           </h2>
           {teluguWaitBlock ?? (
-            <p className="border-l-4 border-[#0F766E] pl-4 py-1 text-base text-slate-800 leading-relaxed">
-              {activeLesson?.card1.definition ||
-                sem1Topic?.intro ||
-                class10Sub?.definition}
-            </p>
+            <div className="rounded-xl bg-slate-50 border border-slate-200 px-5 py-4">
+              <p className="text-base text-slate-800 leading-relaxed">
+                {activeLesson?.card1.definition ||
+                  sem1Topic?.intro ||
+                  class10Sub?.definition}
+              </p>
+            </div>
           )}
         </section>
 
-        {/* 4. FORMULA (when applicable) / KEY RULE */}
-        <section className="px-6 sm:px-9 py-7 border-b border-slate-200 space-y-4">
-          <h2 className="font-display text-xl font-semibold text-slate-900">
-            {hasFormula
-              ? isTe
-                ? '4. సూత్రం'
-                : '4. Formula'
-              : isTe
-                ? '4. ముఖ్య నియమం మరియు భావన'
-                : '4. Key Rule & Concept'}
-          </h2>
-
-          {teluguWaitBlock ??
-            (hasFormula ? (
+        {/* MATH 4 & 5: FORMULA + VARIABLES (shown before Detailed Explanation for Mathematics) */}
+        {isMath && formulaNum > 0 && rawFormula && (
+          <section className="px-6 sm:px-9 py-7 border-b border-slate-200 space-y-4">
+            <h2 className="font-display text-xl font-semibold text-slate-900">
+              {isTe ? `${formulaNum}. సూత్రం` : `${formulaNum}. Formula`}
+            </h2>
+            {teluguWaitBlock ?? (
               <div className="space-y-4">
-                <div className="rounded-xl bg-slate-50/70 border border-slate-200 px-5 py-4 text-center">
-                  <p className="edu-formula text-lg sm:text-xl font-semibold text-[#1E40AF]">
-                    {rawFormula}
+                <div className="rounded-xl bg-[#EFF6FF]/60 border border-blue-200/80 px-4 sm:px-6 py-4 text-[#1E40AF]">
+                  <MathFormula expression={rawFormula} display />
+                </div>
+                {activeLesson?.card1.formulaNote && (
+                  <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+                    {activeLesson.card1.formulaNote}
                   </p>
+                )}
+              </div>
+            )}
+          </section>
+        )}
+
+        {isMath && varsNum > 0 && activeLesson && (
+          <section className="px-6 sm:px-9 py-7 border-b border-slate-200 space-y-4">
+            <h2 className="font-display text-xl font-semibold text-slate-900">
+              {isTe ? `${varsNum}. సూత్రం చరరాశుల వివరణ` : `${varsNum}. Explanation of Formula Variables`}
+            </h2>
+            {teluguWaitBlock ?? (
+              <dl className="grid sm:grid-cols-2 gap-3 m-0">
+                {activeLesson.card1.symbolExplanations.map((sym, idx) => (
+                  <div
+                    key={`${sym.symbol}-${idx}`}
+                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 flex items-start gap-3"
+                  >
+                    <span className="shrink-0 min-w-[2.25rem] px-2 py-1 rounded-md bg-white border border-slate-200 text-center text-[#1E40AF] font-semibold">
+                      <MathFormula expression={sym.symbol} display={false} />
+                    </span>
+                    <dd className="text-sm text-slate-700 leading-relaxed m-0 min-w-0">
+                      {sym.meaning}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </section>
+        )}
+
+        {/* 4. IMPORTANT TERMS */}
+        {termsNum > 0 && (
+          <section className="px-6 sm:px-9 py-7 border-b border-slate-200 space-y-4">
+            <h2 className="font-display text-xl font-semibold text-slate-900">
+              {isTe ? `${termsNum}. ముఖ్యమైన పదాలు` : `${termsNum}. Important Terms`}
+            </h2>
+            {teluguWaitBlock ?? (
+              <dl className="grid sm:grid-cols-2 gap-3 m-0">
+                {importantTerms.map((item, idx) => (
+                  <div
+                    key={`${item.term}-${idx}`}
+                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-1"
+                  >
+                    <dt className="text-sm font-semibold text-[#1E40AF]">
+                      {item.term}
+                    </dt>
+                    <dd className="text-sm text-slate-700 leading-relaxed m-0">
+                      {item.meaning}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </section>
+        )}
+
+        {/* 5. PARTS AND THEIR FUNCTIONS (where applicable) */}
+        {partsNum > 0 && (
+          <TopicPartsSection
+            sectionNumber={partsNum}
+            parts={topicParts}
+            isTe={isTe}
+          />
+        )}
+
+        {/* Non-Math FORMULA (Science / other subjects keep existing order) */}
+        {!isMath && formulaNum > 0 && rawFormula && (
+          <section className="px-6 sm:px-9 py-7 border-b border-slate-200 space-y-4">
+            <h2 className="font-display text-xl font-semibold text-slate-900">
+              {isTe ? `${formulaNum}. సూత్రం` : `${formulaNum}. Formula`}
+            </h2>
+            {teluguWaitBlock ?? (
+              <div className="space-y-4">
+                <div className="rounded-xl bg-slate-50/70 border border-slate-200 px-5 py-4 text-center text-[#1E40AF]">
+                  <MathFormula expression={rawFormula} display />
                 </div>
 
                 {activeLesson && activeLesson.card1.symbolExplanations.length > 0 && (
@@ -619,8 +708,8 @@ export function Class10SubtopicPage({
                         key={idx}
                         className="flex items-start gap-2.5 border-b border-slate-100 pb-1.5"
                       >
-                        <span className="font-mono font-semibold text-[#1E40AF] shrink-0">
-                          {sym.symbol}
+                        <span className="font-semibold text-[#1E40AF] shrink-0">
+                          <MathFormula expression={sym.symbol} display={false} />
                         </span>
                         <span className="text-slate-500">—</span>
                         <span className="leading-snug">{sym.meaning}</span>
@@ -635,28 +724,17 @@ export function Class10SubtopicPage({
                   </p>
                 )}
               </div>
-            ) : (
-              <div className="space-y-2.5 bg-slate-50/70 border border-slate-200 rounded-xl p-4 sm:p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  {isTe
-                    ? 'ఈ అంశానికి గణిత సూత్రం లేదు — ముఖ్య భావన:'
-                    : 'No mathematical formula applies — key principle:'}
-                </p>
-                <p className="text-sm sm:text-base text-slate-800 leading-relaxed">
-                  {activeLesson?.card1.formulaNote ||
-                    sem1Topic?.relationSummary ||
-                    class10Sub?.definition}
-                </p>
-              </div>
-            ))}
-        </section>
+            )}
+          </section>
+        )}
 
-        {/* 5. DETAILED EXPLANATION */}
+        {/* 7. DETAILED EXPLANATION */}
         <section className="px-6 sm:px-9 py-7 border-b border-slate-200 space-y-5">
           <h2 className="font-display text-xl font-semibold text-slate-900">
-            {isTe ? '5. వివరణాత్మక పాఠం' : '5. Detailed Explanation'}
+            {isTe
+              ? `${detailNum}. వివరణాత్మక పాఠం`
+              : `${detailNum}. Detailed Explanation`}
           </h2>
-
           {teluguWaitBlock ??
             (activeLesson && (
               <div className="space-y-5 text-base text-slate-700 leading-relaxed">
@@ -691,39 +769,21 @@ export function Class10SubtopicPage({
                     </ul>
                   </div>
                 )}
-
-                {activeLesson.card2.subtopics.length > 0 && (
-                  <div className="space-y-3 pt-1">
-                    <h3 className="font-display text-base font-semibold text-slate-900">
-                      {t.subtopicsLabel}
-                    </h3>
-                    <dl className="divide-y divide-slate-200 border-t border-b border-slate-200">
-                      {activeLesson.card2.subtopics.map((sub, idx) => (
-                        <div
-                          key={`${sub.name}-${idx}`}
-                          className="py-3.5 space-y-1"
-                        >
-                          <dt className="text-sm font-semibold text-slate-900">
-                            {sub.name}
-                          </dt>
-                          <dd className="text-sm sm:text-[15px] text-slate-700 leading-relaxed m-0">
-                            {sub.explanation}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </div>
-                )}
               </div>
             ))}
         </section>
 
-        {/* 6. HOW IT WORKS */}
+        {/* 8. HOW IT WORKS */}
         <section className="px-6 sm:px-9 py-7 border-b border-slate-200 space-y-4">
           <h2 className="font-display text-xl font-semibold text-slate-900">
-            {isTe ? '6. ఇది ఎలా పనిచేస్తుంది' : '6. How It Works'}
+            {isSocial
+              ? isTe
+                ? `${howNum}. ముఖ్య ప్రక్రియ మరియు ప్రభావం`
+                : `${howNum}. Key Process & Historical / Real-World Impact`
+              : isTe
+                ? `${howNum}. ఇది ఎలా పనిచేస్తుంది`
+                : `${howNum}. How It Works`}
           </h2>
-
           {teluguWaitBlock ??
             (activeLesson && (
               <div className="space-y-4">
@@ -757,14 +817,17 @@ export function Class10SubtopicPage({
             ))}
         </section>
 
-        {/* 7. STEP-BY-STEP EXPLANATION WITH EXAMPLES */}
-        <section className="px-6 sm:px-9 py-7 space-y-5">
+        {/* 8 / 9. EXAMPLES (Step-by-Step Solved Example for Mathematics) */}
+        <section className="px-6 sm:px-9 py-7 border-b border-slate-200 space-y-5">
           <h2 className="font-display text-xl font-semibold text-slate-900">
-            {isTe
-              ? '7. ఉదాహరణలతో దశలవారీ వివరణ'
-              : '7. Step-by-Step Explanation with Examples'}
+            {isMath
+              ? isTe
+                ? `${examplesNum}. దశలవారీ సాధించిన ఉదాహరణ`
+                : `${examplesNum}. Step-by-Step Solved Example`
+              : isTe
+                ? `${examplesNum}. ఉదాహరణలు`
+                : `${examplesNum}. Examples`}
           </h2>
-
           {teluguWaitBlock ??
             (activeLesson && (
               <div className="space-y-6">
@@ -773,23 +836,23 @@ export function Class10SubtopicPage({
                     {activeLesson.card4.examples.map((ex, idx) => (
                       <div
                         key={idx}
-                        className="rounded-xl bg-[#F0FDFA]/70 border border-teal-200/80 p-5 space-y-2.5"
+                        className="rounded-xl bg-[#F0FDFA]/70 border border-teal-200/80 p-5 space-y-3"
                       >
                         <h3 className="font-display text-base font-semibold text-slate-900">
                           {ex.title}
                         </h3>
-                        <p className="text-sm font-medium text-slate-800 leading-relaxed">
+                        <p className="text-sm sm:text-base font-medium text-slate-800 leading-relaxed">
                           {ex.problemOrContext}
                         </p>
-                        <p className="text-sm text-slate-700 leading-relaxed bg-white rounded-lg border border-slate-200 px-4 py-3">
+                        <div className="text-sm sm:text-[15px] text-slate-700 leading-relaxed bg-white rounded-lg border border-slate-200 px-4 py-3 whitespace-pre-wrap overflow-x-auto">
                           {ex.stepsOrDetails}
-                        </p>
+                        </div>
                       </div>
                     ))}
                   </div>
                 )}
 
-                {activeLesson.card4.applications.length > 0 && (
+                {!isMath && activeLesson.card4.applications.length > 0 && (
                   <div className="space-y-2.5 pt-2 border-t border-slate-200">
                     <h3 className="font-display text-base font-semibold text-slate-900">
                       {t.applicationsSectionLabel}
@@ -811,6 +874,60 @@ export function Class10SubtopicPage({
                 )}
               </div>
             ))}
+        </section>
+
+        {/* 9. PRACTICAL APPLICATION (separate dedicated section for Mathematics) */}
+        {isMath && appsNum > 0 && activeLesson && (
+          <section className="px-6 sm:px-9 py-7 border-b border-slate-200 space-y-4">
+            <h2 className="font-display text-xl font-semibold text-slate-900">
+              {isTe ? `${appsNum}. నిజ జీవిత అనువర్తనాలు` : `${appsNum}. Practical Applications`}
+            </h2>
+            {teluguWaitBlock ?? (
+              <ul className="space-y-2.5 list-none pl-0">
+                {activeLesson.card4.applications.map((app, idx) => (
+                  <li
+                    key={idx}
+                    className="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed"
+                  >
+                    <span className="w-6 h-6 rounded-md bg-[#F0FDFA] text-[#0F766E] text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5 tabular-nums border border-teal-200">
+                      {idx + 1}
+                    </span>
+                    <span>{app}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+
+        {/* 10. ASK EDUVERSE AI – DOUBT CLARIFICATION (END OF EVERY TOPIC) */}
+        <section className="px-6 sm:px-9 py-8 bg-slate-50/70 space-y-4">
+          <div className="space-y-1">
+            <h2 className="font-display text-xl font-semibold text-slate-900">
+              {isTe
+                ? `${aiNum}. Ask EDUVERSE AI – సందేహ నివృత్తి`
+                : `${aiNum}. Ask EDUVERSE AI – Doubt Clarification`}
+            </h2>
+            <p className="text-sm text-slate-600">
+              {isTe
+                ? 'ఈ పాఠంపై ఏవైనా సందేహాలు ఉంటే ప్రశ్న అడగండి, చిత్రాన్ని అప్‌లోడ్ చేయండి లేదా Ctrl + V తో పేస్ట్ చేయండి.'
+                : 'Clarify any doubts after reading the lesson. Ask a follow-up question, upload a textbook photo, or paste a screenshot with Ctrl + V.'}
+            </p>
+          </div>
+          <EduAIAssistant
+            mode="topic-tutor"
+            classBand={classBand}
+            subject={subject}
+            chapterTitle={chapter?.title}
+            topicId={progressKey}
+            topicTitle={englishTitle}
+            topicSummary={topicSummaryForApi}
+            language={lang}
+            onOpenTopic={(id) =>
+              onNavigate({ name: 'topic', classBand, classNumber, subject, topicId: id })
+            }
+            onAiUsed={onAiUsed ?? (() => {})}
+          />
         </section>
       </article>
     </div>

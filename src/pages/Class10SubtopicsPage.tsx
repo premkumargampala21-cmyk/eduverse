@@ -145,7 +145,7 @@ export function Class10SubtopicsPage({
                       String(idx + 1).padStart(2, '0')
                     )}
                   </span>
-                  <h2 className="font-display text-base sm:text-lg font-semibold text-slate-900 group-hover:text-[#1E40AF] transition-colors truncate">
+                  <h2 className="font-display text-base sm:text-lg font-semibold text-slate-900 group-hover:text-[#1E40AF] transition-colors leading-snug min-w-0">
                     {getSubtopicTitle(item.title)}
                   </h2>
                 </div>

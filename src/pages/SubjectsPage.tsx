@@ -45,11 +45,6 @@ export function SubjectsPage({
             <h1 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
               {t.subjectsFor} {label}
             </h1>
-            <p className="text-sm text-slate-600">
-              {isTe
-                ? 'అధ్యాయాలు మరియు ఉపాంశాలను చూడటానికి సబ్జెక్టును ఎంచుకోండి.'
-                : 'Choose a subject to browse its chapters and structured topic explanations.'}
-            </p>
           </div>
           <button
             type="button"

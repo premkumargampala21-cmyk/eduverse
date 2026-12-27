@@ -2,12 +2,15 @@ import type { TopicPartHotspot } from './types';
 
 export const TOPIC_PARTS: Record<string, TopicPartHotspot[]> = {
   'human-heart': [
-    { id: 'aorta', name: 'Aorta', explanation: 'Largest artery carrying oxygen-rich blood from the left ventricle to the entire body.', x: 52, y: 24, lx: 79, ly: 14 },
-    { id: 'svc', name: 'Superior Vena Cava', explanation: 'Returns oxygen-poor blood from the upper body into the right atrium.', x: 37, y: 31, lx: 18, ly: 18 },
-    { id: 'ra', name: 'Right Atrium', explanation: 'Upper right chamber that receives deoxygenated blood from the body.', x: 36, y: 48, lx: 16, ly: 48 },
-    { id: 'rv', name: 'Right Ventricle', explanation: 'Pumps oxygen-poor blood through the pulmonary artery to the lungs.', x: 46, y: 69, lx: 18, ly: 76 },
-    { id: 'la', name: 'Left Atrium', explanation: 'Receives freshly oxygenated blood returning from both lungs.', x: 61, y: 45, lx: 84, ly: 44 },
-    { id: 'lv', name: 'Left Ventricle', explanation: 'Thickest muscular chamber pumping oxygen-rich blood out through the aorta.', x: 62, y: 67, lx: 83, ly: 74 },
+    { id: 'aorta', name: 'Aorta', explanation: 'Largest artery carrying oxygen-rich blood from the left ventricle to the entire body.', worksWith: 'Receives pressurized oxygenated blood from the left ventricle through the aortic valve and branches to every organ.', x: 52, y: 24, lx: 79, ly: 14 },
+    { id: 'svc', name: 'Vena Cava (Superior & Inferior)', explanation: 'Major veins returning oxygen-poor blood from the upper and lower body into the right atrium.', worksWith: 'Collects used blood from body capillaries and empties it into the right atrium to restart circulation.', x: 37, y: 31, lx: 18, ly: 18 },
+    { id: 'ra', name: 'Right Atrium', explanation: 'Upper right chamber that receives deoxygenated blood from the body.', worksWith: 'Contracts gently to push blood past the tricuspid valve into the right ventricle.', x: 36, y: 48, lx: 16, ly: 48 },
+    { id: 'rv', name: 'Right Ventricle', explanation: 'Lower right muscular chamber that pumps oxygen-poor blood to the lungs.', worksWith: 'Sends blood through the pulmonary valve into the pulmonary artery for gas exchange.', x: 46, y: 69, lx: 18, ly: 76 },
+    { id: 'pa', name: 'Pulmonary Artery', explanation: 'The only artery carrying deoxygenated blood away from the heart toward both lungs.', worksWith: 'Connects the right ventricle to lung capillaries where carbon dioxide is exchanged for oxygen.', x: 48, y: 36, lx: 22, ly: 32 },
+    { id: 'pv', name: 'Pulmonary Veins', explanation: 'The only veins carrying freshly oxygenated blood from both lungs back to the heart.', worksWith: 'Deliver oxygen-rich blood directly into the left atrium.', x: 64, y: 36, lx: 84, ly: 28 },
+    { id: 'la', name: 'Left Atrium', explanation: 'Upper left chamber receiving freshly oxygenated blood returning from both lungs.', worksWith: 'Passes oxygen-rich blood down through the bicuspid (mitral) valve into the left ventricle.', x: 61, y: 45, lx: 84, ly: 44 },
+    { id: 'lv', name: 'Left Ventricle', explanation: 'Thickest muscular chamber pumping oxygen-rich blood out through the aorta.', worksWith: 'Generates high pressure needed to push blood into the aorta and all around the body.', x: 62, y: 67, lx: 83, ly: 74 },
+    { id: 'valves', name: 'Heart Valves (Tricuspid, Bicuspid & Semilunar)', explanation: 'One-way flaps separating chambers and arteries to prevent blood from flowing backward.', worksWith: 'Open and close automatically in rhythm with atrium and ventricle contractions.', x: 52, y: 54, lx: 50, ly: 86 },
   ],
   'human-ear': [
     { id: 'pinna', name: 'Pinna', explanation: 'Funnel-shaped outer ear that gathers sound waves from the surroundings.', x: 20, y: 42, lx: 16, ly: 16 },
@@ -33,11 +36,12 @@ export const TOPIC_PARTS: Record<string, TopicPartHotspot[]> = {
     { id: 'large-intestine', name: 'Large Intestine', explanation: 'Absorbs water and minerals from undigested food before excretion.', x: 41, y: 62, lx: 82, ly: 78 },
   ],
   'human-eye': [
-    { id: 'cornea', name: 'Cornea', explanation: 'Transparent curved front window that performs most initial light bending.', x: 26, y: 48, lx: 15, ly: 20 },
-    { id: 'iris', name: 'Iris & Pupil', explanation: 'Colored ring adjusting pupil size to control how much light enters.', x: 35, y: 48, lx: 16, ly: 74 },
-    { id: 'lens', name: 'Crystalline Lens', explanation: 'Flexible transparent lens changing shape to focus near and distant objects.', x: 43, y: 49, lx: 44, ly: 14 },
-    { id: 'retina', name: 'Retina', explanation: 'Light-sensitive back layer holding rod and cone cells that form images.', x: 74, y: 44, lx: 82, ly: 20 },
-    { id: 'optic-nerve', name: 'Optic Nerve', explanation: 'Transmits visual signals from the retina straight to the brain.', x: 84, y: 54, lx: 82, ly: 76 },
+    { id: 'cornea', name: 'Cornea', explanation: 'Transparent curved front window that performs most initial light bending.', worksWith: 'Guides incoming rays cleanly through the pupil toward the crystalline lens.', x: 26, y: 48, lx: 15, ly: 20 },
+    { id: 'iris', name: 'Iris', explanation: 'Colored muscular ring that expands or narrows to protect the eye from bright light.', worksWith: 'Directly changes the diameter of the pupil to regulate incoming brightness.', x: 35, y: 44, lx: 16, ly: 66 },
+    { id: 'pupil', name: 'Pupil', explanation: 'Dark circular opening in the center of the iris letting light enter the inner eye.', worksWith: 'Widens in dim light and shrinks in bright sunlight as controlled by the iris.', x: 35, y: 50, lx: 16, ly: 80 },
+    { id: 'lens', name: 'Crystalline Lens', explanation: 'Flexible transparent lens changing curvature to focus near and distant objects.', worksWith: 'Adjusted by ciliary muscles to form a sharp inverted image on the retina.', x: 43, y: 49, lx: 44, ly: 14 },
+    { id: 'retina', name: 'Retina', explanation: 'Light-sensitive back layer holding rod and cone cells that form images.', worksWith: 'Converts light patterns into electrical nerve impulses for the optic nerve.', x: 74, y: 44, lx: 82, ly: 20 },
+    { id: 'optic-nerve', name: 'Optic Nerve', explanation: 'Transmits visual signals from the retina straight to the brain.', worksWith: 'Works with the brain visual cortex to turn the inverted image upright.', x: 84, y: 54, lx: 82, ly: 76 },
   ],
   brain: [
     { id: 'cerebrum', name: 'Cerebrum', explanation: 'Largest folded region controlling thinking, memory, language, and senses.', x: 45, y: 24, lx: 20, ly: 14 },
@@ -144,12 +148,25 @@ export const TOPIC_PARTS: Record<string, TopicPartHotspot[]> = {
     { id: 'decomposers', name: 'Soil & Decomposers', explanation: 'Microbes and fungi recycle dead organic matter into fertile nutrients.', x: 44, y: 80, lx: 42, ly: 92 },
   ],
   'c10-bio-reproduction': [
-    { id: 'stigma', name: 'Stigma', explanation: 'Sticky landing tip at top of pistil that traps incoming pollen grains.', x: 50, y: 14, lx: 76, ly: 12 },
-    { id: 'anther', name: 'Anther & Pollen', explanation: 'Male stamen tip releasing golden pollen grains carrying male gametes.', x: 42, y: 42, lx: 18, ly: 22 },
-    { id: 'petals', name: 'Petals (Corolla)', explanation: 'Brightly colored leaves attracting bees and birds for pollination.', x: 27, y: 46, lx: 14, ly: 48 },
-    { id: 'style', name: 'Style', explanation: 'Slender tube guiding pollen tubes downward from stigma to ovary.', x: 50, y: 48, lx: 80, ly: 44 },
-    { id: 'ovary', name: 'Ovary & Ovules', explanation: 'Swollen base where fertilization turns ovules into seeds and ovary into fruit.', x: 50, y: 67, lx: 82, ly: 66 },
-    { id: 'sepals', name: 'Sepals (Calyx)', explanation: 'Green protective collar shielding the developing flower bud.', x: 40, y: 74, lx: 18, ly: 76 },
+    { id: 'stigma', name: 'Stigma', explanation: 'Sticky landing tip at top of pistil that traps incoming pollen grains.', worksWith: 'Receives pollen from the anther (or insects/wind) and lets pollen tubes grow into the style.', x: 50, y: 14, lx: 76, ly: 12 },
+    { id: 'anther', name: 'Anther', explanation: 'Male stamen tip producing golden pollen grains carrying male gametes.', worksWith: 'Held aloft by the filament so pollinators or wind easily transfer pollen to the stigma.', x: 42, y: 42, lx: 18, ly: 22 },
+    { id: 'filament', name: 'Filament', explanation: 'Slender stalk supporting the anther and supplying water and nutrients to it.', worksWith: 'Forms the stamen together with the anther to position pollen for effective dispersal.', x: 42, y: 56, lx: 16, ly: 36 },
+    { id: 'petals', name: 'Petals (Corolla)', explanation: 'Brightly colored leaves attracting bees and birds for pollination.', worksWith: 'Surrounds and shelters stamens and pistil while drawing pollinators inward.', x: 27, y: 46, lx: 14, ly: 52 },
+    { id: 'style', name: 'Style', explanation: 'Slender tube guiding pollen tubes downward from stigma to ovary.', worksWith: 'Connects the stigma above to the ovary below during fertilization.', x: 50, y: 48, lx: 80, ly: 44 },
+    { id: 'ovary', name: 'Ovary & Ovules', explanation: 'Swollen base where fertilization turns ovules into seeds and ovary into fruit.', worksWith: 'Receives male gametes carried down the style to complete double fertilization.', x: 50, y: 67, lx: 82, ly: 66 },
+    { id: 'sepals', name: 'Sepals (Calyx)', explanation: 'Green protective collar shielding the developing flower bud.', worksWith: 'Supports the petals and performs light photosynthesis while the bud matures.', x: 40, y: 74, lx: 18, ly: 76 },
+  ],
+  'c10-ps-electric-current': [
+    { id: 'battery', name: 'Battery (Cell)', explanation: 'Provides the potential difference (voltage) that pushes electric charges around the circuit.', worksWith: 'Drives current through connecting wires, switch, and resistor in a closed loop.', x: 24, y: 52, lx: 16, ly: 22 },
+    { id: 'wire', name: 'Connecting Wires', explanation: 'Low-resistance insulated copper conductors carrying electric current between components.', worksWith: 'Forms a complete closed path linking the battery, switch, ammeter, and resistor.', x: 50, y: 26, lx: 50, ly: 14 },
+    { id: 'switch', name: 'Switch (Key)', explanation: 'Opens or closes the electrical path to safely start or stop the flow of current.', worksWith: 'Interrupts the circuit loop when turned off so no current reaches the load.', x: 50, y: 76, lx: 50, ly: 86 },
+    { id: 'resistor', name: 'Resistor / Load (Bulb)', explanation: 'Opposes current flow and converts electrical energy into useful heat or light.', worksWith: 'Controls current magnitude according to Ohm’s law (I = V / R) with the battery.', x: 76, y: 52, lx: 84, ly: 24 },
+  ],
+  'c10-bio-transportation--plant-transport': [
+    { id: 'root-hairs', name: 'Root Hairs', explanation: 'Tiny hair-like root extensions that absorb water and dissolved minerals from soil.', worksWith: 'Pass absorbed water sideways into xylem vessels at the center of the root.', x: 50, y: 82, lx: 20, ly: 82 },
+    { id: 'xylem', name: 'Xylem Vessels', explanation: 'Hollow conducting tubes carrying water and minerals strictly upward from roots to leaves.', worksWith: 'Driven upward by root pressure and transpiration pull from leaf stomata.', x: 45, y: 54, lx: 18, ly: 48 },
+    { id: 'phloem', name: 'Phloem Sieve Tubes', explanation: 'Living vascular tubes transporting prepared food (glucose/sucrose) both upward and downward.', worksWith: 'Receives sugars made in green leaves and feeds roots, flowers, and growing buds.', x: 55, y: 54, lx: 82, ly: 48 },
+    { id: 'stomata-leaf', name: 'Leaves & Stomata', explanation: 'Green food factories whose tiny pores release water vapor and exchange gases.', worksWith: 'Evaporation at stomata creates suction pulling water up through xylem.', x: 50, y: 24, lx: 78, ly: 20 },
   ],
   'c10-ps-periodic-table': [
     { id: 's-block', name: 's-Block Metals', explanation: 'Reactive alkali & alkaline earth metals with outer electrons in s-orbitals.', x: 30, y: 38, lx: 16, ly: 22 },
@@ -194,12 +211,36 @@ const SYLLABUS_PART_ALIASES: Record<string, string> = {
   'c10-bio-coordination': 'brain',
   'c10-bio-coordination-life-process': 'nervous-system',
   'c10-ps-human-eye': 'human-eye',
-  'c10-ss-natural-calamities': 'volcano',
-  'c10-ss-kashmir-neighbours': 'plate-tectonics',
+  'electric-circuit': 'c10-ps-electric-current',
+  // Exact subtopic aliases so labelled parts appear cleanly inside subtopic pages too
+  'c10-bio-nutrition--human-digestive-system': 'human-digestive-system',
+  'c10-bio-nutrition--digestion-absorption': 'human-digestive-system',
+  'c10-bio-respiration--human-respiratory-system': 'human-respiratory-system',
+  'c10-bio-respiration--gas-exchange': 'human-respiratory-system',
+  'c10-bio-transportation--human-heart': 'human-heart',
+  'c10-bio-transportation--double-circulation': 'human-heart',
+  'c10-bio-excretion--urinary-system': 'c10-bio-excretion',
+  'c10-bio-coordination--human-brain': 'brain',
+  'c10-bio-coordination-life-process--reflex-arc': 'nervous-system',
+  'c10-bio-reproduction--flower-fertilization': 'c10-bio-reproduction',
+  'c10-bio-heredity--dna-chromosomes': 'c10-bio-heredity',
+  'c10-bio-our-environment--ecosystem-components': 'c10-bio-our-environment',
+  'c10-ps-human-eye--eye-structure-accommodation': 'human-eye',
+  'c10-ps-human-eye--vision-defects': 'human-eye',
+  'c10-ps-electric-current--ohms-law': 'c10-ps-electric-current',
+  'c10-ps-electric-current--series-parallel': 'c10-ps-electric-current',
+  'c10-ps-periodic-table--modern-periodic-law': 'c10-ps-periodic-table',
+  'c10-ps-carbon-compounds--allotropes-catenation': 'c10-ps-carbon-compounds',
 };
 
 for (const [aliasId, targetId] of Object.entries(SYLLABUS_PART_ALIASES)) {
   if (TOPIC_PARTS[targetId]) {
     TOPIC_PARTS[aliasId] = TOPIC_PARTS[targetId];
   }
+}
+
+export function getTopicParts(topicId?: string, chapterId?: string): TopicPartHotspot[] {
+  if (topicId && TOPIC_PARTS[topicId]) return TOPIC_PARTS[topicId];
+  if (chapterId && TOPIC_PARTS[chapterId]) return TOPIC_PARTS[chapterId];
+  return [];
 }

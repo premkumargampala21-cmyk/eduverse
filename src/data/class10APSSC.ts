@@ -49,6 +49,13 @@ const IMG = {
   carbonCompounds: '/src/assets/images/c10_carbon_compounds_1798351028058.jpg',
   naturalCalamities: '/src/assets/images/natural_calamities_edu_1798362979345.jpg',
   revolt1857: '/src/assets/images/revolt_1857_edu_1798362980047.jpg',
+  electricCircuit: '/src/assets/images/electric_circuit_lab_1798363321982.jpg',
+  electricMotor: '/src/assets/images/c10_sub_electric_motor_1798351801993.jpg',
+  indiaResources: '/src/assets/images/india_resources_map_1798390347343.jpg',
+  indiaNeighbours: '/src/assets/images/india_neighbours_map_1798390347172.jpg',
+  indianFederal: '/src/assets/images/indian_federal_system_1798390347542.jpg',
+  transportIndia: '/src/assets/images/transport_india_edu_1798390348143.jpg',
+  specialIndustries: '/src/assets/images/special_industries_edu_1798390348394.jpg',
 } as const;
 
 const f = (
@@ -586,7 +593,7 @@ const PHYSICAL_SCIENCE_CLASS_10: Class10TopicSeed[] = [
     shortDesc: 'Drift velocity, potential difference, Ohm’s law, series/parallel resistors, Kirchhoff laws, and power.',
     accent: 'blue',
     modelType: 'electric-circuit',
-    staticIllustrationKind: 'electric-circuits-gallery',
+    staticImage: IMG.electricCircuit,
     definition: 'Electric current is the net flow of electric charge per unit time driven by a potential difference across a conducting circuit.',
     properties: [
       'Ohm’s Law: V = I · R (at constant temperature).',
@@ -609,7 +616,7 @@ const PHYSICAL_SCIENCE_CLASS_10: Class10TopicSeed[] = [
     shortDesc: 'Oersted experiment, magnetic field lines, solenoids, Fleming rules, motors, and Faraday induction.',
     accent: 'violet',
     modelType: 'magnetism',
-    staticIllustrationKind: 'magnetic-effects-current',
+    staticImage: IMG.electricMotor,
     definition: 'Moving electric charges create magnetic fields, and changing magnetic flux induces electric currents—powering electric motors, transformers, and generators.',
     properties: [
       'Right-hand thumb rule finds magnetic field direction around wires.',
@@ -973,7 +980,7 @@ const SOCIAL_CLASS_10: Class10TopicSeed[] = [
     shortDesc: 'Classification of agro-based, mineral-based, forest-based, and high-tech special industries across India.',
     accent: 'amber',
     modelType: 'economics',
-    staticIllustrationKind: 'special-industries',
+    staticImage: IMG.specialIndustries,
     definition: 'Special industries convert raw natural inputs into finished high-value goods—ranging from iron & steel and cotton textiles to pharmaceuticals, cement, and software hubs.',
     properties: [
       'Agro-based: cotton, sugar, jute, edible oils.',
@@ -994,7 +1001,7 @@ const SOCIAL_CLASS_10: Class10TopicSeed[] = [
     shortDesc: 'Role of roadways, railways, pipelines, waterways, and airways connecting markets and communities.',
     accent: 'blue',
     modelType: 'geography',
-    staticIllustrationKind: 'transport-network',
+    staticImage: IMG.transportIndia,
     definition: 'Transport serves as the lifeline of the economy—moving people, agricultural harvests, raw ores, and export goods efficiently across land, sea, and air.',
     properties: [
       'Roadways deliver door-to-door flexibility; railways haul bulk goods cheaply.',
@@ -1015,7 +1022,7 @@ const SOCIAL_CLASS_10: Class10TopicSeed[] = [
     shortDesc: 'Distribution of India’s soil, forest, water, coal, iron ore, petroleum, and solar/wind energy resources.',
     accent: 'teal',
     modelType: 'continents',
-    staticIllustrationKind: 'india-resources-map',
+    staticImage: IMG.indiaResources,
     definition: 'India possesses rich regional diversity in alluvial and black soils, major river basins, iron/bauxite/coal belts, and rapidly expanding renewable solar and wind energy.',
     properties: [
       'Northern Plains supply fertile food crops; Deccan yields minerals & cotton.',
@@ -1103,6 +1110,7 @@ const SOCIAL_CLASS_10: Class10TopicSeed[] = [
     shortDesc: 'India’s peaceful Panchsheel foreign policy, Kashmir history, and relations with SAARC neighbours.',
     accent: 'blue',
     modelType: 'south-asia-neighbours',
+    staticImage: IMG.indiaNeighbours,
     definition: 'India’s foreign policy champions peaceful coexistence (Panchsheel), mutual respect, trade cooperation, and diplomatic resolution across South Asia.',
     properties: [
       'Five Panchsheel principles promote sovereignty and non-interference.',
@@ -1123,7 +1131,7 @@ const SOCIAL_CLASS_10: Class10TopicSeed[] = [
     shortDesc: 'Division of powers (Union, State & Concurrent Lists), independent judiciary, and cooperative federalism.',
     accent: 'violet',
     modelType: 'civics',
-    staticIllustrationKind: 'federal-system',
+    staticImage: IMG.indianFederal,
     definition: 'India’s federal system shares constitutional powers across Union, State, and Local governments—balancing strong national unity with vibrant regional diversity.',
     properties: [
       'Union List (defence, railways, currency) · State List (police, health, agriculture).',

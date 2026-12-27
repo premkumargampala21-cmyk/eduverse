@@ -78,6 +78,15 @@ const IMG = {
   earth: '/src/assets/images/soc_earth_structure_1798349750726.jpg',
   continents: '/src/assets/images/soc_continents_1798349751324.jpg',
   trigLighthouse: '/src/assets/images/c10_sub_trig_elevation_1798351802539.jpg',
+  electricCircuit: '/src/assets/images/electric_circuit_lab_1798363321982.jpg',
+  naturalCalamities: '/src/assets/images/natural_calamities_edu_1798362979345.jpg',
+  revolt1857: '/src/assets/images/revolt_1857_edu_1798362980047.jpg',
+  indiaResources: '/src/assets/images/india_resources_map_1798390347343.jpg',
+  indiaNeighbours: '/src/assets/images/india_neighbours_map_1798390347172.jpg',
+  indianFederal: '/src/assets/images/indian_federal_system_1798390347542.jpg',
+  transportIndia: '/src/assets/images/transport_india_edu_1798390348143.jpg',
+  specialIndustries: '/src/assets/images/special_industries_edu_1798390348394.jpg',
+  xylemPhloem: '/src/assets/images/xylem_phloem_plant_1798390348454.jpg',
 } as const;
 
 type SeedSubtopic = {
@@ -405,7 +414,7 @@ export const CLASS_10_SUBTOPICS: Record<string, SubtopicSpec[]> = {
     { slug: 'vision-defects', title: 'Myopia, Hypermetropia & Presbyopia', definition: 'Myopia focuses images before the retina (concave lens fix); hypermetropia behind (convex lens fix).', formula: 'Power P = 1 / f (Dioptres)', example: 'Students who cannot read the classroom board clearly need concave lenses.', examPoint: 'Draw both defect ray diagram and corrected ray diagram for full marks.' },
     { slug: 'dispersion-scattering', title: 'Prism Dispersion & Sky Scattering', definition: 'Glass prisms split white sunlight into VIBGYOR spectrum; atmospheric molecules scatter short blue light.', example: 'Red bends least (danger signals); violet bends most. Rainbows show dispersion.', examPoint: 'Explain blue sky and reddish sunrise/sunset using Rayleigh scattering.' },
   ]),
-  'c10-ps-electric-current': buildSubtopics('c10-ps-electric-current', 'physical-science', 'Electric Current', undefined, 'electric-circuits-gallery', undefined, [
+  'c10-ps-electric-current': buildSubtopics('c10-ps-electric-current', 'physical-science', 'Electric Current', IMG.electricCircuit, undefined, undefined, [
     { slug: 'ohms-law', title: "Ohm's Law & Resistance", definition: 'At constant temperature, current through a conductor is directly proportional to potential difference.', formula: 'V = I × R', example: 'With V = 12 V and R = 4 Ω, current I = 12/4 = 3 A.', examPoint: 'Plot V–I graph; its straight-line slope equals resistance R.' },
     { slug: 'series-parallel', title: 'Resistors in Series & Parallel', definition: 'Series adds resistance sharing voltage; parallel lowers total resistance giving full voltage to each branch.', formula: 'R_s = R₁+R₂ · 1/R_p = 1/R₁+1/R₂', example: 'Household lights use parallel circuits so one broken bulb never turns off others.', examPoint: 'Equivalent parallel resistance is always smaller than the smallest resistor.' },
     { slug: 'kirchhoff-power', title: "Kirchhoff's Laws & Electric Power", definition: 'Junction rule conserves charge; loop rule conserves energy. Power is rate of electrical energy use.', formula: 'P = V × I = I²R', example: 'A 100 W bulb running 10 hours uses 1 kWh (1 unit) of electricity.', examPoint: 'Remember 1 kWh = 3.6 × 10⁶ Joules.' },
@@ -524,7 +533,7 @@ export const CLASS_10_SUBTOPICS: Record<string, SubtopicSpec[]> = {
         },
       ],
     },
-    { slug: 'plant-transport', title: 'Xylem & Phloem Transport in Plants', definition: 'Xylem lifts water/minerals upward via transpiration pull; phloem moves food bidirectionally.', example: 'Root pressure and evaporation through leaf stomata drive water up tall trees.', examPoint: 'Contrast unidirectional xylem vs bidirectional phloem.' },
+    { slug: 'plant-transport', title: 'Xylem & Phloem Transport in Plants', definition: 'Xylem lifts water/minerals upward via transpiration pull; phloem moves food bidirectionally.', photo: IMG.xylemPhloem, example: 'Root pressure and evaporation through leaf stomata drive water up tall trees.', concepts: [['Xylem Vessels', 'Dead hollow tubes transporting water and dissolved minerals strictly upward from roots to leaves.'], ['Phloem Sieve Tubes', 'Living conducting tubes distributing prepared glucose both upward and downward throughout the plant.'], ['Root Hairs', 'Tiny epidermal extensions increasing surface area to absorb soil water by osmosis.'], ['Stomata & Transpiration', 'Leaf pores releasing water vapor to create the upward pulling force in xylem.']], examPoint: 'Contrast unidirectional xylem vs bidirectional phloem.' },
   ]),
   'c10-bio-excretion': buildSubtopics('c10-bio-excretion', 'biology', 'Excretion', IMG.excretion, undefined, undefined, [
     { slug: 'urinary-system', title: 'Human Urinary System', definition: 'Two kidneys, two ureters, urinary bladder, and urethra cooperate to eliminate nitrogenous urea.', photo: IMG.excretion, example: 'Each adult kidney contains about one million microscopic filtering nephrons.', examPoint: 'Label renal artery, renal vein, kidneys, ureters, and bladder.' },
@@ -563,35 +572,35 @@ export const CLASS_10_SUBTOPICS: Record<string, SubtopicSpec[]> = {
   ]),
 
   // ======================= SOCIAL STUDIES (13 Chapters) =======================
-  'c10-ss-special-industries': buildSubtopics('c10-ss-special-industries', 'social-studies', 'Types and Description of Special Industries', undefined, 'special-industries', undefined, [
+  'c10-ss-special-industries': buildSubtopics('c10-ss-special-industries', 'social-studies', 'Types and Description of Special Industries', IMG.specialIndustries, undefined, undefined, [
     { slug: 'agro-mineral-industries', title: 'Agro-Based & Mineral-Based Industries', definition: 'Agro industries process farm produce (cotton, sugar); mineral industries process ores (steel, cement).', example: 'Visakhapatnam Steel Plant uses iron ore, coal, and coastal port access.', examPoint: 'Name key location factors: raw materials, power, labor, water, market.' },
     { slug: 'high-tech-special', title: 'High-Tech & Special Manufacturing Hubs', definition: 'Pharmaceuticals, IT software, electronics, and petrochemicals drive high-value modern employment.', example: 'Hyderabad & Visakhapatnam host growing pharma and IT corridors.', examPoint: 'Explain why industries support both GDP growth and exports.' },
   ]),
-  'c10-ss-transport': buildSubtopics('c10-ss-transport', 'social-studies', 'Transport – Utility and Types', undefined, 'transport-network', undefined, [
+  'c10-ss-transport': buildSubtopics('c10-ss-transport', 'social-studies', 'Transport – Utility and Types', IMG.transportIndia, undefined, undefined, [
     { slug: 'land-transport', title: 'Roadways, Railways & Pipelines', definition: 'Roads give door-to-door reach; railways carry heavy freight economically; pipelines move oil/gas safely.', example: 'Golden Quadrilateral connects Delhi, Mumbai, Chennai, and Kolkata.', examPoint: 'Compare advantages of roadways vs railways.' },
     { slug: 'water-air-transport', title: 'Waterways & Airways', definition: 'Waterways handle bulky global trade cheapest; airways provide fastest travel and emergency relief.', example: 'Major ports include Visakhapatnam, Mumbai, Chennai, and Kochi.', examPoint: 'Explain why transport is called the lifeline of a nation.' },
   ]),
-  'c10-ss-india-resources': buildSubtopics('c10-ss-india-resources', 'social-studies', 'India Resources', IMG.continents, 'india-resources-map', undefined, [
+  'c10-ss-india-resources': buildSubtopics('c10-ss-india-resources', 'social-studies', 'India Resources', IMG.indiaResources, undefined, undefined, [
     { slug: 'land-water-resources', title: 'Land, Soil & Water Resources', definition: 'Alluvial, black, red, and laterite soils combined with major rivers sustain India’s diverse farming.', example: 'Godavari and Krishna river basins support rich Andhra agriculture.', examPoint: 'Match major crops cleanly to soil types.' },
     { slug: 'mineral-energy-resources', title: 'Minerals & Energy Resources', definition: 'Coal, petroleum, iron ore, and bauxite power industry alongside growing solar, wind, and hydro capacity.', example: 'Solar parks across Rayalaseema expand clean renewable electricity.', examPoint: 'Compare conventional vs non-conventional energy sources.' },
   ]),
-  'c10-ss-natural-calamities': buildSubtopics('c10-ss-natural-calamities', 'social-studies', 'Natural Calamities', IMG.volcano, undefined, undefined, [
-    { slug: 'types-calamities', title: 'Cyclones, Floods, Droughts & Earthquakes', definition: 'Natural hazards strike coastal, riverine, dry, and seismic regions, impacting homes and crops.', photo: IMG.volcano, example: 'Bay of Bengal cyclones demand timely coastal evacuations.', examPoint: 'Distinguish natural hazard vs disaster.' },
-    { slug: 'disaster-preparedness', title: 'Mitigation & Preparedness', definition: 'Early-warning satellites, cyclone shelters, earthquake-safe buildings, and mock drills save lives.', example: 'Coastal mangrove belts soften storm surges naturally.', examPoint: 'List steps before, during, and after a cyclone or earthquake.' },
+  'c10-ss-natural-calamities': buildSubtopics('c10-ss-natural-calamities', 'social-studies', 'Natural Calamities', IMG.naturalCalamities, undefined, undefined, [
+    { slug: 'types-calamities', title: 'Cyclones, Floods, Droughts & Earthquakes', definition: 'Natural hazards strike coastal, riverine, dry, and seismic regions, impacting homes and crops.', photo: IMG.naturalCalamities, example: 'Bay of Bengal cyclones demand timely coastal evacuations.', examPoint: 'Distinguish natural hazard vs disaster.' },
+    { slug: 'disaster-preparedness', title: 'Mitigation & Preparedness', definition: 'Early-warning satellites, cyclone shelters, earthquake-safe buildings, and mock drills save lives.', photo: IMG.naturalCalamities, example: 'Coastal mangrove belts soften storm surges naturally.', examPoint: 'List steps before, during, and after a cyclone or earthquake.' },
   ]),
-  'c10-ss-first-struggle': buildSubtopics('c10-ss-first-struggle', 'social-studies', 'First Struggle for Freedom', undefined, undefined, undefined, [
-    { slug: 'causes-1857', title: 'Causes of the 1857 Revolt', definition: 'Doctrine of Lapse, heavy taxes, economic drain, social anxieties, and greased cartridges ignited revolt.', example: 'Begun at Meerut on May 10, 1857 by sepoys marching to Delhi.', examPoint: 'Organize causes clearly: Political, Economic, Social, Immediate.' },
-    { slug: 'leaders-impact-1857', title: 'Key Leaders & Results of 1857', definition: 'Rani Lakshmibai, Mangal Pandey, Tatya Tope, and Nana Saheb led fierce resistance; ended Company rule.', example: 'British Crown assumed direct governance of India in 1858.', diagramType: 'timeline', examPoint: 'Remember major centers: Jhansi, Kanpur, Lucknow, Delhi, Bihar.' },
+  'c10-ss-first-struggle': buildSubtopics('c10-ss-first-struggle', 'social-studies', 'First Struggle for Freedom', IMG.revolt1857, undefined, undefined, [
+    { slug: 'causes-1857', title: 'Causes of the 1857 Revolt', definition: 'Doctrine of Lapse, heavy taxes, economic drain, social anxieties, and greased cartridges ignited revolt.', photo: IMG.revolt1857, example: 'Begun at Meerut on May 10, 1857 by sepoys marching to Delhi.', examPoint: 'Organize causes clearly: Political, Economic, Social, Immediate.' },
+    { slug: 'leaders-impact-1857', title: 'Key Leaders & Results of 1857', definition: 'Rani Lakshmibai, Mangal Pandey, Tatya Tope, and Nana Saheb led fierce resistance; ended Company rule.', photo: IMG.revolt1857, example: 'British Crown assumed direct governance of India in 1858.', diagramType: 'timeline', examPoint: 'Remember major centers: Jhansi, Kanpur, Lucknow, Delhi, Bihar.' },
   ]),
   'c10-ss-freedom-events': buildSubtopics('c10-ss-freedom-events', 'social-studies', 'Important Events of the Indian Struggle for Independence', undefined, undefined, undefined, [
     { slug: 'gandhian-movements', title: 'Non-Cooperation & Dandi Salt March', definition: 'Mass peaceful Satyagraha movements united citizens nationwide against unjust colonial laws.', photo: IMG.dandi, example: 'In 1930 Mahatma Gandhi walked 240 miles to Dandi making sea salt peacefully.', diagramType: 'timeline', examPoint: 'Know exact years: 1920 Non-Cooperation, 1930 Salt March, 1942 Quit India.' },
     { slug: 'quit-india-independence', title: 'Quit India, INA & Independence (1947)', definition: 'Final surge combining 1942 Quit India mass protest and Subhas Chandra Bose’s INA achieved freedom.', photo: IMG.freedom, example: 'India gained independence on August 15, 1947.', diagramType: 'timeline', examPoint: 'Highlight Andhra leaders Alluri Sitarama Raju and Tanguturi Prakasam.' },
   ]),
-  'c10-ss-kashmir-neighbours': buildSubtopics('c10-ss-kashmir-neighbours', 'social-studies', "Kashmir Problem and India's Relation with Neighbouring Countries", IMG.tectonics, undefined, undefined, [
-    { slug: 'panchsheel-foreign-policy', title: 'Panchsheel & Peaceful Foreign Policy', definition: 'Five principles promoting sovereignty, non-aggression, non-interference, equality, and peaceful coexistence.', example: 'India supports diplomatic dialogue and global peacekeeping.', examPoint: 'List all five Panchsheel principles neatly.' },
-    { slug: 'saarc-neighbours', title: 'Relations with Neighbouring Countries & Kashmir', definition: 'India builds trade, cultural, and disaster-relief ties across South Asia while defending territorial integrity.', photo: IMG.tectonics, example: 'SAARC connects South Asian nations on education, trade, and health.', examPoint: 'Explain Jammu & Kashmir accession context objectively and clearly.' },
+  'c10-ss-kashmir-neighbours': buildSubtopics('c10-ss-kashmir-neighbours', 'social-studies', "Kashmir Problem and India's Relation with Neighbouring Countries", IMG.indiaNeighbours, undefined, undefined, [
+    { slug: 'panchsheel-foreign-policy', title: 'Panchsheel & Peaceful Foreign Policy', definition: 'Five principles promoting sovereignty, non-aggression, non-interference, equality, and peaceful coexistence.', photo: IMG.indiaNeighbours, example: 'India supports diplomatic dialogue and global peacekeeping.', examPoint: 'List all five Panchsheel principles neatly.' },
+    { slug: 'saarc-neighbours', title: 'Relations with Neighbouring Countries & Kashmir', definition: 'India builds trade, cultural, and disaster-relief ties across South Asia while defending territorial integrity.', photo: IMG.indiaNeighbours, example: 'SAARC connects South Asian nations on education, trade, and health.', examPoint: 'Explain Jammu & Kashmir accession context objectively and clearly.' },
   ]),
-  'c10-ss-federal-system': buildSubtopics('c10-ss-federal-system', 'social-studies', 'Federal System', undefined, 'federal-system', undefined, [
+  'c10-ss-federal-system': buildSubtopics('c10-ss-federal-system', 'social-studies', 'Federal System', IMG.indianFederal, undefined, undefined, [
     { slug: 'division-of-powers', title: 'Union, State & Concurrent Lists', definition: 'Constitution divides legislative authority cleanly across central, state, and shared subject lists.', example: 'Defence & currency = Union; Police & agriculture = State; Education = Concurrent.', examPoint: 'Mention Seventh Schedule of the Indian Constitution.' },
     { slug: 'cooperative-federalism', title: 'Judiciary & Local Self-Government', definition: 'Independent Supreme Court resolves Centre–State disputes; 73rd/74th Amendments empower Panchayats.', example: 'Gram Panchayats and Municipalities bring democracy closer to citizens.', examPoint: 'Explain why federalism protects unity in diversity.' },
   ]),

@@ -8,17 +8,7 @@ import type {
   SubjectId,
 } from '../data/types';
 import { useLanguage } from '../i18n/LanguageContext';
-
-const MATH_3D_SHAPES = new Set([
-  'cone',
-  'cylinder',
-  'sphere',
-  'hemisphere',
-  'cube',
-  'cuboid',
-  'prism',
-  'pyramid',
-]);
+import { isTrue3DMathTopic } from '../utils/mathTopicsMeta';
 
 interface TopicsPageProps {
   classBand: ClassBand;
@@ -169,7 +159,7 @@ export function TopicsPage({
   const renderRow = (topic: (typeof topics)[number], idx: number) => {
     const completed = progress.completedTopics.includes(topic.id);
     const localizedTitle = getTopicTitle(topic.title);
-    const has3D = isMath && MATH_3D_SHAPES.has(topic.modelType);
+    const has3D = isMath && isTrue3DMathTopic(topic.id, topic.modelType);
 
     return (
       <div

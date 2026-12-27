@@ -1,5 +1,5 @@
 import { ArrowRight, BookOpen, Box, Calculator, FlaskConical, Globe2 } from 'lucide-react';
-import heroLearningImg from '../assets/images/hero_eduverse_learning_1798382340622.jpg';
+import heroLearningImg from '../assets/images/hero_eduverse_cosmos_1798343651166.jpg';
 import type { ClassBand, PageRoute, StudentProgress } from '../data/types';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -115,9 +115,6 @@ export function HomePage({ onNavigate }: HomePageProps) {
             <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.08]">
               {t.heroTitle}
             </h1>
-            <p className="text-base sm:text-lg text-slate-200 leading-relaxed">
-              {t.heroSubtitle}
-            </p>
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <button
                 type="button"

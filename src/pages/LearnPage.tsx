@@ -14,15 +14,12 @@ export function LearnPage({ onSelectIndividualClass, onNavigate }: LearnPageProp
 
   const groups: Array<{
     title: string;
-    subtitle: string;
+    subtitle?: string;
     band: ClassBand;
     classes: number[];
   }> = [
     {
       title: isTe ? '10వ తరగతి (AP SSC)' : 'Class 10 (AP SSC Board)',
-      subtitle: isTe
-        ? 'గణితం, భౌతిక రసాయన శాస్త్రం, జీవ శాస్త్రం, సాంఘిక శాస్త్రం'
-        : 'Full chapter and subtopic hierarchy across Mathematics, Physical Science, Biology, and Social Studies.',
       band: '9-10',
       classes: [10],
     },
@@ -68,7 +65,9 @@ export function LearnPage({ onSelectIndividualClass, onNavigate }: LearnPageProp
               <h2 className="font-display text-xl font-semibold text-slate-900">
                 {group.title}
               </h2>
-              <p className="text-sm text-slate-600 mt-1">{group.subtitle}</p>
+              {group.subtitle && (
+                <p className="text-sm text-slate-600 mt-1">{group.subtitle}</p>
+              )}
             </div>
 
             <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">

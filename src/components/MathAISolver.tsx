@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import type { ClassBand, MathSolveResponse } from '../data/types';
 import { ThreeViewer } from './ThreeViewer';
+import { MathFormula } from './MathFormula';
 import { useLanguage } from '../i18n/LanguageContext';
 
 interface MathAISolverProps {
@@ -56,26 +57,33 @@ export function MathAISolver({
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!/^image\/(jpeg|png|webp|gif)$/i.test(file.type)) {
+    const normalizedType = file.type === 'image/jpg' ? 'image/jpeg' : file.type;
+    if (!/^image\/(jpeg|png|webp|gif)$/i.test(normalizedType)) {
       setError('Please upload a JPEG, PNG, WebP, or GIF photo of your math question.');
+      e.target.value = '';
       return;
     }
     if (file.size > 4.5 * 1024 * 1024) {
       setError('Please choose an image smaller than 4.5 MB.');
+      e.target.value = '';
       return;
     }
     setError('');
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        setImageData({ dataUrl: reader.result, mimeType: file.type, name: file.name });
+        setImageData({ dataUrl: reader.result, mimeType: normalizedType, name: file.name });
       }
+    };
+    reader.onerror = () => {
+      setError('Could not read that image file. Please try another photo.');
     };
     reader.readAsDataURL(file);
     e.target.value = '';
   };
 
   const solve = async (promptText: string) => {
+    if (loading) return;
     const trimmed = promptText.trim();
     if (!trimmed && !imageData) {
       setError('Please type a math problem or upload a question photo first.');
@@ -84,7 +92,6 @@ export function MathAISolver({
     setError('');
     setLoading(true);
     try {
-      const base64 = imageData ? imageData.dataUrl.split(',')[1] : undefined;
       const res = await fetch('/api/ai/math-solve', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -93,19 +100,37 @@ export function MathAISolver({
           classBand,
           classNumber,
           language,
-          imageBase64: base64,
+          imageBase64: imageData?.dataUrl,
           imageMimeType: imageData?.mimeType,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
+      const raw = await res.text();
+      let data: (MathSolveResponse & { error?: string }) | null = null;
+      if (raw) {
+        try {
+          data = JSON.parse(raw) as MathSolveResponse & { error?: string };
+        } catch {
+          throw new Error(
+            res.status === 413
+              ? 'Image is too large. Please upload a photo smaller than 4.5 MB.'
+              : 'Could not reach the math solver right now. Please try again.'
+          );
+        }
+      }
+      if (!res.ok || !data) {
         throw new Error(data?.error || 'Could not solve this problem right now.');
       }
-      setResult(data as MathSolveResponse);
+      setResult(data);
       onAiUsed();
     } catch (err) {
+      const isNetworkErr =
+        err instanceof TypeError && /fetch|network/i.test(err.message);
       setError(
-        err instanceof Error ? err.message : 'Something went wrong while solving. Please retry.'
+        isNetworkErr
+          ? 'Network error: could not reach the math solver server. Please check your connection and try again.'
+          : err instanceof Error
+            ? err.message
+            : 'Something went wrong while solving. Please retry.'
       );
     } finally {
       setLoading(false);
@@ -174,8 +199,9 @@ export function MathAISolver({
           />
           <button
             type="button"
+            disabled={loading}
             onClick={() => fileRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:border-[#1E40AF] hover:text-[#1E40AF] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:border-[#1E40AF] hover:text-[#1E40AF] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             <ImagePlus className="w-3.5 h-3.5" />
             <span>{t.uploadPhoto}</span>
@@ -211,11 +237,12 @@ export function MathAISolver({
                 <button
                   key={i}
                   type="button"
+                  disabled={loading}
                   onClick={() => {
                     setQuestion(sample);
                     void solve(sample);
                   }}
-                  className="text-left text-xs px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 hover:border-[#1E40AF] hover:text-[#1E40AF] hover:bg-[#EFF6FF]/60 transition-colors cursor-pointer"
+                  className="text-left text-xs px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 hover:border-[#1E40AF] hover:text-[#1E40AF] hover:bg-[#EFF6FF]/60 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 >
                   {sample}
                 </button>
@@ -284,22 +311,22 @@ export function MathAISolver({
           )}
 
           {/* Formula & Substitution */}
-          <div className="rounded-lg bg-[#EFF6FF]/70 border border-blue-200/80 p-3.5 space-y-2">
-            <div>
-              <p className="text-[10px] font-semibold text-[#1E40AF] uppercase tracking-wider">
+          <div className="rounded-lg bg-[#EFF6FF]/70 border border-blue-200/80 p-3.5 space-y-2.5">
+            <div className="space-y-1">
+              <p className="text-[11px] font-semibold text-[#1E40AF] uppercase tracking-wider">
                 {t.formulaLabel}
               </p>
-              <p className="edu-formula text-sm font-semibold text-slate-900 mt-0.5">
-                {result.formula}
-              </p>
+              <div className="text-slate-900">
+                <MathFormula expression={result.formula} display />
+              </div>
             </div>
-            <div className="pt-2 border-t border-blue-200/70">
-              <p className="text-[10px] font-semibold text-[#1E40AF] uppercase tracking-wider">
+            <div className="pt-2 border-t border-blue-200/70 space-y-1">
+              <p className="text-[11px] font-semibold text-[#1E40AF] uppercase tracking-wider">
                 {t.substitutionLabel}
               </p>
-              <p className="edu-formula text-xs font-medium text-slate-800 mt-0.5">
-                {result.substitution}
-              </p>
+              <div className="text-slate-800">
+                <MathFormula expression={result.substitution} display />
+              </div>
             </div>
           </div>
 

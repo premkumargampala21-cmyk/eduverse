@@ -307,7 +307,7 @@ export function ThreeViewer({
         }`}
       >
         {webglFailed ? (
-          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#edf1f8]">
+          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#edf1f8]">
             <div className="w-40">
               <TopicIllustration modelType={modelType} />
             </div>
@@ -319,7 +319,7 @@ export function ThreeViewer({
         ) : (
           <div
             ref={mountRef}
-            className="w-full h-full cursor-grab active:cursor-grabbing touch-none"
+            className="absolute inset-0 cursor-grab active:cursor-grabbing touch-none"
             aria-label={`Interactive 3D model of ${title}. Drag to rotate and scroll to zoom.`}
           />
         )}

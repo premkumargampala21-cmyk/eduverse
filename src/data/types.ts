@@ -299,6 +299,8 @@ export interface TopicPartHotspot {
   id: string;
   name: string;
   explanation: string;
+  /** How this part cooperates with neighbouring parts */
+  worksWith?: string;
   /** Target dot position on image (0-100%) */
   x: number;
   y: number;

@@ -7,17 +7,7 @@ import { getSem1TopicsForChapter, isSem1Class } from '../data/sem1Syllabus';
 import { getTopicsForClass } from '../data/topics';
 import type { ClassBand, PageRoute } from '../data/types';
 import { useLanguage } from '../i18n/LanguageContext';
-
-const MATH_3D_SHAPES = new Set([
-  'cone',
-  'cylinder',
-  'sphere',
-  'hemisphere',
-  'cube',
-  'cuboid',
-  'prism',
-  'pyramid',
-]);
+import { isTrue3DMathTopic } from '../utils/mathTopicsMeta';
 
 interface MathHubPageProps {
   initialClassNumber?: number;
@@ -207,7 +197,7 @@ export function MathHubPage({
               </div>
             ) : (
               chapterItems.map(({ chapter, localizedChapter, subtopics }, idx) => {
-                const has3D = MATH_3D_SHAPES.has(chapter.modelType);
+                const has3D = isTrue3DMathTopic(chapter.id, chapter.modelType);
                 return (
                   <div key={chapter.id} className="p-4 sm:p-5 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
