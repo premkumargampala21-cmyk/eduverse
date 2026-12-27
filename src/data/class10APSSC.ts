@@ -1,0 +1,1311 @@
+import type {
+  DiagramAccent,
+  FormulaItem,
+  SubjectId,
+  Topic,
+  WorkedExample,
+} from './types';
+
+export interface Class10TopicSeed {
+  id: string;
+  title: string;
+  subject: SubjectId;
+  sectionGroup?: string;
+  categoryLabel: string;
+  shortDesc: string;
+  accent: DiagramAccent;
+  modelType: string;
+  staticImage?: string;
+  staticIllustrationKind?: string;
+  definition: string;
+  properties: string[];
+  formulas?: FormulaItem[];
+  examples?: WorkedExample[];
+  realLife?: string[];
+  funFact: string;
+  socialStrand?: 'History' | 'Geography' | 'Civics' | 'Economics';
+  timelineOrScale?: string;
+}
+
+const IMG = {
+  // Existing verified assets
+  humanHeart: '/src/assets/images/sci_human_heart_1798348323611.jpg',
+  humanLungs: '/src/assets/images/sci_human_lungs_1798348325112.jpg',
+  digestive: '/src/assets/images/sci_digestive_system_1798348325262.jpg',
+  humanEye: '/src/assets/images/ap10_human_eye_1798346518232.jpg',
+  brain: '/src/assets/images/sci_human_brain_1798349751006.jpg',
+  nervous: '/src/assets/images/sci_nervous_system_1798349750396.jpg',
+  chemReactions: '/src/assets/images/ap10_chemical_reactions_1798346520005.jpg',
+  acidsBases: '/src/assets/images/ap10_acids_bases_salts_1798346520135.jpg',
+  volcano: '/src/assets/images/soc_volcano_1798349751722.jpg',
+  plateTectonics: '/src/assets/images/soc_plate_tectonics_1798349752333.jpg',
+  freedom: '/src/assets/images/ap10_indian_freedom_1798346518461.jpg',
+  // Newly generated high-clarity Class 10 AP SSC assets
+  excretion: '/src/assets/images/c10_excretion_system_1798351022772.jpg',
+  heredity: '/src/assets/images/c10_heredity_dna_1798351024655.jpg',
+  ecosystem: '/src/assets/images/c10_ecosystem_1798351023907.jpg',
+  reproduction: '/src/assets/images/c10_reproduction_flower_1798351024559.jpg',
+  periodicTable: '/src/assets/images/c10_periodic_table_1798351026550.jpg',
+  carbonCompounds: '/src/assets/images/c10_carbon_compounds_1798351028058.jpg',
+  naturalCalamities: '/src/assets/images/natural_calamities_edu_1798362979345.jpg',
+  revolt1857: '/src/assets/images/revolt_1857_edu_1798362980047.jpg',
+} as const;
+
+const f = (
+  label: string,
+  expression: string,
+  symbols: Array<[string, string]>
+): FormulaItem => ({
+  label,
+  expression,
+  variables: symbols.map(([symbol, meaning]) => ({ symbol, meaning })),
+});
+
+const ex = (
+  title: string,
+  problem: string,
+  steps: string[],
+  answer: string
+): WorkedExample => ({ title, problem, steps, answer });
+
+// =====================================================================
+//  1. CLASS 10 – MATHEMATICS (14 EXACT AP SSC CHAPTERS)
+// =====================================================================
+
+const MATH_CLASS_10: Class10TopicSeed[] = [
+  {
+    id: 'c10-real-numbers',
+    title: 'Real Numbers',
+    subject: 'mathematics',
+    categoryLabel: 'Class 10 · AP SSC Chapter 1',
+    shortDesc: 'Euclid’s division algorithm, HCF & LCM, Fundamental Theorem of Arithmetic, and logarithms.',
+    accent: 'blue',
+    modelType: 'cube',
+    definition: 'Real numbers combine all rational and irrational numbers along a continuous number line. Euclid’s division lemma and prime factorization underpin HCF, LCM, and decimal expansions.',
+    properties: [
+      'Euclid’s Division Lemma: For positive integers a and b, a = bq + r with 0 ≤ r < b.',
+      'Fundamental Theorem of Arithmetic: Every composite number has a unique prime factorization.',
+      'For any two positive integers a and b, HCF(a, b) × LCM(a, b) = a × b.',
+    ],
+    formulas: [
+      f('Euclid’s Lemma', 'a = bq + r   (0 ≤ r < b)', [['a', 'Dividend'], ['b', 'Divisor'], ['q', 'Quotient'], ['r', 'Remainder']]),
+      f('Product Law', 'HCF(a, b) × LCM(a, b) = a × b', [['a, b', 'Two positive integers']]),
+    ],
+    examples: [
+      ex(
+        'Find HCF of 48 and 18',
+        'Use Euclid’s division algorithm to compute HCF(48, 18).',
+        ['48 = 18 × 2 + 12', '18 = 12 × 1 + 6', '12 = 6 × 2 + 0 (remainder becomes 0)'],
+        'HCF(48, 18) = 6'
+      ),
+    ],
+    realLife: ['Digital encryption using large prime factors', 'Scheduling repeating bus or train cycles using LCM'],
+    funFact: 'Every rational number either terminates or repeats forever in decimal form, whereas √2 never repeats!',
+  },
+  {
+    id: 'c10-sets',
+    title: 'Sets',
+    subject: 'mathematics',
+    categoryLabel: 'Class 10 · AP SSC Chapter 2',
+    shortDesc: 'Roster & set-builder notation, subsets, Venn diagrams, union, intersection, and difference.',
+    accent: 'violet',
+    modelType: 'circle',
+    definition: 'A set is a well-defined collection of distinct objects called elements. Venn diagrams visually display union (A ∪ B), intersection (A ∩ B), and set differences (A − B).',
+    properties: [
+      'Roster form lists elements inside curly braces {2, 4, 6}.',
+      'Disjoint sets share no common elements: A ∩ B = ∅.',
+      'Cardinal formula: n(A ∪ B) = n(A) + n(B) − n(A ∩ B).',
+    ],
+    formulas: [
+      f('Union Cardinality', 'n(A ∪ B) = n(A) + n(B) − n(A ∩ B)', [['n(A)', 'Count of elements in A']]),
+      f('Subsets Count', 'Total subsets = 2ⁿ', [['n', 'Elements in finite set']]),
+    ],
+    examples: [
+      ex(
+        'Compute A ∪ B and A ∩ B',
+        'If A = {1, 2, 3, 4} and B = {3, 4, 5, 6}, find union and intersection.',
+        ['Combine unique elements for union: {1, 2, 3, 4, 5, 6}', 'Pick elements common to both sets: {3, 4}'],
+        'A ∪ B = {1, 2, 3, 4, 5, 6}, A ∩ B = {3, 4}'
+      ),
+    ],
+    realLife: ['Database filtering and search queries', 'Grouping survey results using Venn diagrams'],
+    funFact: 'The empty set ∅ is automatically a subset of every single set in mathematics!',
+  },
+  {
+    id: 'c10-pair-linear-equations',
+    title: 'Pair of Linear Equations',
+    subject: 'mathematics',
+    categoryLabel: 'Class 10 · AP SSC Chapter 3',
+    shortDesc: 'Solve two linear equations in two variables graphically, by substitution, and elimination.',
+    accent: 'teal',
+    modelType: 'rectangle',
+    definition: 'A pair of linear equations in two variables (x, y) represents two straight lines on the coordinate plane. Their intersection point gives the unique solution.',
+    properties: [
+      'Intersecting lines (unique solution): a₁/a₂ ≠ b₁/b₂.',
+      'Coincident lines (infinite solutions): a₁/a₂ = b₁/b₂ = c₁/c₂.',
+      'Parallel lines (no solution): a₁/a₂ = b₁/b₂ ≠ c₁/c₂.',
+    ],
+    formulas: [
+      f('General Form', 'a₁x + b₁y + c₁ = 0 ,  a₂x + b₂y + c₂ = 0', [['x, y', 'Unknown variables']]),
+      f('Unique Condition', 'a₁ / a₂ ≠ b₁ / b₂', [['a, b', 'Coefficients']]),
+    ],
+    examples: [
+      ex(
+        'Solve by Elimination',
+        'Solve x + y = 10 and x − y = 4.',
+        ['Add both equations: 2x = 14 → x = 7', 'Substitute x = 7 into x + y = 10 → y = 3'],
+        'x = 7, y = 3'
+      ),
+    ],
+    realLife: ['Finding break-even cost vs revenue points', 'Comparing ticket prices and travel fares'],
+    funFact: 'Parallel lines never intersect even if extended infinitely, so they have zero common solutions.',
+  },
+  {
+    id: 'c10-polynomials',
+    title: 'Polynomials',
+    subject: 'mathematics',
+    categoryLabel: 'Class 10 · AP SSC Chapter 4',
+    shortDesc: 'Degree, zeroes, graphical roots, quadratic/cubic sum & product of zeroes, and division algorithm.',
+    accent: 'violet',
+    modelType: 'cuboid',
+    definition: 'A polynomial p(x) is an algebraic expression with whole-number powers of x. Its zeroes correspond to the x-intercepts where its graph cuts the X-axis.',
+    properties: [
+      'Linear polynomial has degree 1; quadratic degree 2; cubic degree 3.',
+      'A quadratic ax² + bx + c has at most 2 real zeroes (α, β).',
+      'Division algorithm: p(x) = g(x) · q(x) + r(x).',
+    ],
+    formulas: [
+      f('Sum & Product of Zeroes', 'α + β = −b/a   ·   αβ = c/a', [['α, β', 'Zeroes of ax² + bx + c']]),
+      f('Quadratic Builder', 'k[x² − (α + β)x + αβ]', [['k', 'Non-zero constant']]),
+    ],
+    examples: [
+      ex(
+        'Find zeroes of x² − 5x + 6',
+        'Factorize p(x) = x² − 5x + 6 and verify α + β.',
+        ['Split middle term: x² − 2x − 3x + 6 = (x − 2)(x − 3)', 'Zeroes are α = 2, β = 3', 'Check sum: 2 + 3 = 5 = −(−5)/1'],
+        'Zeroes: 2 and 3'
+      ),
+    ],
+    realLife: ['Designing smooth parabolic roller-coaster tracks', 'Modeling projectile height over time'],
+    funFact: 'The graph of every quadratic polynomial is a smooth symmetric U-shape called a parabola!',
+  },
+  {
+    id: 'c10-quadratic-equations',
+    title: 'Quadratic Equations',
+    subject: 'mathematics',
+    categoryLabel: 'Class 10 · AP SSC Chapter 5',
+    shortDesc: 'Factorization, completing the square, quadratic formula, and nature of roots via discriminant.',
+    accent: 'coral',
+    modelType: 'prism',
+    definition: 'A quadratic equation has standard form ax² + bx + c = 0 (a ≠ 0). Its discriminant D = b² − 4ac immediately reveals whether roots are distinct, equal, or non-real.',
+    properties: [
+      'If D > 0: two distinct real roots.',
+      'If D = 0: two equal real roots (x = −b / 2a).',
+      'If D < 0: no real roots exist.',
+    ],
+    formulas: [
+      f('Quadratic Formula', 'x = (−b ± √(b² − 4ac)) / 2a', [['D', 'b² − 4ac (Discriminant)']]),
+      f('Discriminant', 'D = b² − 4ac', [['a, b, c', 'Real coefficients, a ≠ 0']]),
+    ],
+    examples: [
+      ex(
+        'Solve x² − 7x + 12 = 0',
+        'Use the quadratic formula with a = 1, b = −7, c = 12.',
+        ['Compute D = (−7)² − 4(1)(12) = 49 − 48 = 1', 'x = (7 ± √1) / 2 → x = 4 or x = 3'],
+        'x = 4, 3'
+      ),
+    ],
+    realLife: ['Computing rectangular plot dimensions from area', 'Braking distance calculations in road safety'],
+    funFact: 'Indian mathematician Sridharacharya gave the general quadratic formula centuries ago!',
+  },
+  {
+    id: 'c10-progressions',
+    title: 'Progressions',
+    subject: 'mathematics',
+    categoryLabel: 'Class 10 · AP SSC Chapter 6',
+    shortDesc: 'Arithmetic Progressions (AP), nth term, sum of n terms, and Geometric Progressions (GP).',
+    accent: 'amber',
+    modelType: 'pyramid',
+    definition: 'Progressions are ordered number sequences following a fixed rule—adding a common difference d in AP, or multiplying by a common ratio r in GP.',
+    properties: [
+      'AP nth term: aₙ = a + (n − 1)d.',
+      'Sum of first n terms of AP: Sₙ = (n/2)[2a + (n − 1)d].',
+      'GP nth term: aₙ = a · r^(n−1).',
+    ],
+    formulas: [
+      f('AP General Term', 'aₙ = a + (n − 1)d', [['a', 'First term'], ['d', 'Common difference']]),
+      f('AP Sum Formula', 'Sₙ = (n / 2)(a + l)', [['l', 'Last term']]),
+      f('GP General Term', 'aₙ = a · rⁿ⁻¹', [['r', 'Common ratio']]),
+    ],
+    examples: [
+      ex(
+        'Sum of 1 + 2 + … + 100',
+        'Find S₁₀₀ where a = 1, l = 100, n = 100.',
+        ['S₁₀₀ = (100 / 2) × (1 + 100)', 'S₁₀₀ = 50 × 101'],
+        '5050'
+      ),
+    ],
+    realLife: ['Stacked auditorium seating rows', 'Compound savings growth and EMI schedules'],
+    funFact: 'Young Carl Friedrich Gauss famously summed 1 to 100 in seconds using AP pairing!',
+  },
+  {
+    id: 'c10-coordinate-geometry',
+    title: 'Coordinate Geometry',
+    subject: 'mathematics',
+    categoryLabel: 'Class 10 · AP SSC Chapter 7',
+    shortDesc: 'Distance formula, section formula, midpoint, centroid, slope, and Heron’s/triangle area.',
+    accent: 'blue',
+    modelType: 'square',
+    definition: 'Coordinate geometry places points as ordered pairs (x, y) on perpendicular axes so distances, midpoints, slopes, and polygon areas can be computed algebraically.',
+    properties: [
+      'Distance between A(x₁, y₁) and B(x₂, y₂) uses Pythagoras theorem.',
+      'Midpoint M = ((x₁ + x₂)/2 , (y₁ + y₂)/2).',
+      'Centroid of a triangle G = ((x₁ + x₂ + x₃)/3 , (y₁ + y₂ + y₃)/3).',
+    ],
+    formulas: [
+      f('Distance Formula', 'd = √[(x₂ − x₁)² + (y₂ − y₁)²]', [['(x₁,y₁),(x₂,y₂)', 'Endpoints']]),
+      f('Slope of Line', 'm = (y₂ − y₁) / (x₂ − x₁)', [['m', 'Inclination tangent']]),
+    ],
+    examples: [
+      ex(
+        'Distance between (2, 3) and (5, 7)',
+        'Apply the distance formula.',
+        ['d = √[(5 − 2)² + (7 − 3)²]', 'd = √[3² + 4²] = √25'],
+        '5 units'
+      ),
+    ],
+    realLife: ['GPS navigation and ride-sharing distance estimates', '3D computer graphics and game coordinates'],
+    funFact: 'Three points are collinear whenever the area of the triangle they form equals exactly 0!',
+  },
+  {
+    id: 'c10-similar-triangles',
+    title: 'Similar Triangles',
+    subject: 'mathematics',
+    categoryLabel: 'Class 10 · AP SSC Chapter 8',
+    shortDesc: 'Thales (BPT) theorem, AA/SSS/SAS similarity, area ratio theorem, and Pythagoras proof.',
+    accent: 'coral',
+    modelType: 'triangle',
+    definition: 'Two triangles are similar when their corresponding angles are equal and corresponding sides share the exact same scale ratio.',
+    properties: [
+      'Basic Proportionality Theorem (Thales): A line parallel to one side divides the other two proportionally.',
+      'Area ratio theorem: Area(Δ₁)/Area(Δ₂) = (side₁/side₂)².',
+      'Pythagoras Theorem in right triangles: Hypotenuse² = Base² + Height².',
+    ],
+    formulas: [
+      f('Similarity Area Ratio', 'Area(ΔABC) / Area(ΔDEF) = (AB / DE)²', [['AB, DE', 'Corresponding sides']]),
+      f('Pythagoras Theorem', 'AC² = AB² + BC²', [['AC', 'Hypotenuse']]),
+    ],
+    examples: [
+      ex(
+        'Find missing side using ratio',
+        'ΔABC ~ ΔDEF with AB = 6 cm, DE = 9 cm, BC = 8 cm. Find EF.',
+        ['Set ratio: AB / DE = BC / EF → 6 / 9 = 8 / EF', 'Cross-multiply: 6·EF = 72 → EF = 12'],
+        'EF = 12 cm'
+      ),
+    ],
+    realLife: ['Architect scale models and blueprints', 'Measuring tall trees via shadow triangles'],
+    funFact: 'Similarity lets photographers enlarge a tiny photo cleanly without stretching its proportions!',
+  },
+  {
+    id: 'c10-mensuration',
+    title: 'Mensuration',
+    subject: 'mathematics',
+    categoryLabel: 'Class 10 · AP SSC Chapter 9',
+    shortDesc: 'Surface area, CSA, TSA, and volume of cylinders, cones, spheres, hemispheres, and combined solids.',
+    accent: 'teal',
+    modelType: 'hemisphere',
+    definition: 'Mensuration calculates surface areas and capacities of 3D solids and combined structures such as capsules, tents, silos, and melted/recast shapes.',
+    properties: [
+      'When a solid is melted and recast, total volume stays conserved.',
+      'Combined solid surface area counts ONLY exposed outer surfaces.',
+      'Cone slant height satisfies l = √(r² + h²).',
+    ],
+    formulas: [
+      f('Cone', 'CSA = πrl  ·  V = ⅓πr²h', [['r', 'Radius'], ['h', 'Height'], ['l', 'Slant height']]),
+      f('Cylinder', 'CSA = 2πrh  ·  V = πr²h', [['r', 'Radius'], ['h', 'Height']]),
+      f('Hemisphere', 'CSA = 2πr²  ·  TSA = 3πr²  ·  V = ⅔πr³', [['r', 'Radius']]),
+    ],
+    examples: [
+      ex(
+        'Volume of hemisphere of radius 7 cm',
+        'Compute V = ⅔πr³ with π = 22/7.',
+        ['V = (2/3) × (22/7) × 7 × 7 × 7', 'V = (2 × 22 × 49) / 3 = 2156 / 3'],
+        '718.67 cm³'
+      ),
+    ],
+    realLife: ['Water tank capacity planning', 'Paint quantity calculation for domes and pillars'],
+    funFact: 'Exactly three full cones fill one cylinder of the exact same radius and height!',
+  },
+  {
+    id: 'c10-tangents-secants',
+    title: 'Tangents and Secants to a Circle',
+    subject: 'mathematics',
+    categoryLabel: 'Class 10 · AP SSC Chapter 10',
+    shortDesc: 'Tangent perpendicularity, equal tangents from an external point, segments, and sector area.',
+    accent: 'violet',
+    modelType: 'cylinder',
+    definition: 'A tangent touches a circle at exactly one point (always perpendicular to the radius there), while a secant crosses through the circle at two points.',
+    properties: [
+      'Tangent ⊥ Radius at the point of contact (90°).',
+      'Two tangents drawn from an external point to a circle are equal in length.',
+      'Area of sector = (θ / 360°) × πr².',
+    ],
+    formulas: [
+      f('Tangent Length', 'PT = √(OP² − r²)', [['OP', 'Distance to center'], ['r', 'Radius']]),
+      f('Sector Area', 'A = (θ / 360°) × πr²', [['θ', 'Central angle']]),
+    ],
+    examples: [
+      ex(
+        'Find tangent length',
+        'A circle has radius 5 cm. Point P is 13 cm from center O. Find tangent PT.',
+        ['Since ∠OTP = 90°, PT² + OT² = OP²', 'PT = √(13² − 5²) = √(169 − 25) = √144'],
+        'PT = 12 cm'
+      ),
+    ],
+    realLife: ['Bicycle chain paths wrapping around gear wheels', 'Highway curves meeting straight roads smoothly'],
+    funFact: 'You can draw infinitely many tangents to a circle, but only two from any fixed point outside it!',
+  },
+  {
+    id: 'c10-probability',
+    title: 'Probability',
+    subject: 'mathematics',
+    categoryLabel: 'Class 10 · AP SSC Chapter 11',
+    shortDesc: 'Theoretical probability, mutually exclusive events, complementary events, coins, dice, and cards.',
+    accent: 'amber',
+    modelType: 'cube',
+    definition: 'Probability quantifies how likely an event is to occur as a ratio between 0 (impossible) and 1 (certain).',
+    properties: [
+      '0 ≤ P(E) ≤ 1 for every event E.',
+      'Complementary rule: P(E) + P(not E) = 1.',
+      'Sum of probabilities of all elementary outcomes equals 1.',
+    ],
+    formulas: [
+      f('Classical Probability', 'P(E) = Favorable Outcomes / Total Outcomes', [['P(E)', 'Event probability']]),
+      f('Complement Law', 'P(Ē) = 1 − P(E)', [['Ē', 'Not event E']]),
+    ],
+    examples: [
+      ex(
+        'Rolling a prime number on a die',
+        'Find probability of getting a prime number on one fair 6-sided die.',
+        ['Total outcomes = {1, 2, 3, 4, 5, 6} (6)', 'Prime outcomes = {2, 3, 5} (3)', 'P(prime) = 3 / 6 = 1/2'],
+        '1/2 (0.5)'
+      ),
+    ],
+    realLife: ['Weather rainfall forecasts', 'Medical screening accuracy and insurance risk'],
+    funFact: 'With two standard dice, a sum of 7 occurs in 6 different ways—making it the most probable roll!',
+  },
+  {
+    id: 'c10-statistics',
+    title: 'Statistics',
+    subject: 'mathematics',
+    categoryLabel: 'Class 10 · AP SSC Chapter 12',
+    shortDesc: 'Grouped data mean (direct, assumed, step-deviation), median, mode, and cumulative ogives.',
+    accent: 'blue',
+    modelType: 'cuboid',
+    definition: 'Statistics summarizes large grouped datasets into representative central values—Mean, Median, and Mode—and visualizes cumulative trends with ogive curves.',
+    properties: [
+      'Mean gives arithmetic balance point of grouped class marks.',
+      'Median divides ordered observations into two equal halves.',
+      'Mode identifies the highest-frequency class interval.',
+    ],
+    formulas: [
+      f('Grouped Mean', 'x̄ = (Σ fᵢxᵢ) / (Σ fᵢ)', [['xᵢ', 'Class midpoint'], ['fᵢ', 'Frequency']]),
+      f('Grouped Median', 'l + [(n/2 − cf) / f] × h', [['cf', 'Preceding cumulative freq']]),
+      f('Grouped Mode', 'l + [(f₁ − f₀) / (2f₁ − f₀ − f₂)] × h', [['f₁', 'Modal class freq']]),
+    ],
+    examples: [
+      ex(
+        'Empirical Relation',
+        'If Median = 26 and Mean = 25, estimate Mode.',
+        ['Use 3·Median = Mode + 2·Mean', 'Mode = 3(26) − 2(25) = 78 − 50'],
+        'Mode ≈ 28'
+      ),
+    ],
+    realLife: ['Cricket batting averages and run-rate graphs', 'Census population and exam score analytics'],
+    funFact: 'Where the less-than ogive and more-than ogive intersect directly marks the Median on the X-axis!',
+  },
+  {
+    id: 'c10-trigonometry',
+    title: 'Trigonometry',
+    subject: 'mathematics',
+    categoryLabel: 'Class 10 · AP SSC Chapter 13',
+    shortDesc: 'Six trig ratios (sin, cos, tan, cosec, sec, cot), special angles, complementary angles, and identities.',
+    accent: 'teal',
+    modelType: 'cone',
+    definition: 'Trigonometry connects the acute angles of a right-angled triangle to ratios of its opposite, adjacent, and hypotenuse sides.',
+    properties: [
+      'Reciprocal links: cosec θ = 1/sin θ, sec θ = 1/cos θ, cot θ = 1/tan θ.',
+      'Special values: sin 30° = 1/2, sin 45° = 1/√2, sin 60° = √3/2.',
+      'Complementary identity: sin(90° − θ) = cos θ.',
+    ],
+    formulas: [
+      f('Fundamental Identity 1', 'sin²θ + cos²θ = 1', [['θ', 'Angle']]),
+      f('Identity 2 & 3', '1 + tan²θ = sec²θ  ·  1 + cot²θ = cosec²θ', [['θ', 'Acute angle']]),
+    ],
+    examples: [
+      ex(
+        'Evaluate sin²60° + cos²60°',
+        'Substitute exact standard angle values.',
+        ['sin 60° = √3/2 → square = 3/4', 'cos 60° = 1/2 → square = 1/4', 'Sum = 3/4 + 1/4 = 1'],
+        '1'
+      ),
+    ],
+    realLife: ['Music sound-wave synthesis and alternating current', 'Navigation bearings for ships and aircraft'],
+    funFact: 'The word sine evolved from the Sanskrit word "jya" coined by ancient Indian astronomers!',
+  },
+  {
+    id: 'c10-applications-trigonometry',
+    title: 'Applications of Trigonometry',
+    subject: 'mathematics',
+    categoryLabel: 'Class 10 · AP SSC Chapter 14',
+    shortDesc: 'Heights and distances using angles of elevation, angles of depression, and line-of-sight diagrams.',
+    accent: 'coral',
+    modelType: 'pyramid',
+    definition: 'Trigonometric ratios allow us to compute unreachable heights of towers, mountains, buildings, and river widths cleanly from ground-level angle measurements.',
+    properties: [
+      'Angle of elevation measures upward from the horizontal eye line.',
+      'Angle of depression measures downward from a tall horizontal line.',
+      'Always sketch the right triangle marking known side and angle θ.',
+    ],
+    formulas: [
+      f('Tower Height', 'h = d × tan θ', [['d', 'Horizontal distance'], ['θ', 'Elevation angle']]),
+    ],
+    examples: [
+      ex(
+        'Find height of a tower',
+        'From 20 m away, the top of a tower has an elevation angle of 60°. Find height.',
+        ['tan 60° = h / 20', '√3 = h / 20 → h = 20√3 m'],
+        '34.64 m'
+      ),
+    ],
+    realLife: ['Measuring lighthouse distances from ships at sea', 'Civil surveying for bridges and cellular towers'],
+    funFact: 'Astronomers measure distances to nearby stars using a cosmic form of triangulation called parallax!',
+  },
+];
+
+// =====================================================================
+//  2. CLASS 10 – PHYSICAL SCIENCE (Physics: 6 + Chemistry: 7)
+// =====================================================================
+
+const PHYSICAL_SCIENCE_CLASS_10: Class10TopicSeed[] = [
+  // --- PHYSICS ---
+  {
+    id: 'c10-ps-heat',
+    title: 'Heat',
+    subject: 'physical-science',
+    sectionGroup: 'Physics',
+    categoryLabel: 'Physics · Class 10 AP SSC',
+    shortDesc: 'Temperature vs heat, thermal equilibrium, specific heat (Q = mcΔT), evaporation, and latent heat.',
+    accent: 'coral',
+    modelType: 'atom',
+    staticIllustrationKind: 'heat-thermal',
+    definition: 'Heat is thermal energy flowing from a hotter body to a cooler body until both reach thermal equilibrium at the same temperature.',
+    properties: [
+      'SI unit of heat is Joule (J); temperature is Kelvin (K).',
+      'Specific heat c measures heat needed to raise 1 kg by 1°C (water has high c).',
+      'Evaporation causes cooling because fast surface molecules absorb latent heat.',
+    ],
+    formulas: [
+      f('Specific Heat Formula', 'Q = m · c · ΔT', [['m', 'Mass (kg)'], ['c', 'Specific heat'], ['ΔT', 'Temp change']]),
+      f('Latent Heat', 'Q = m · L', [['L', 'Latent heat of fusion/vaporization']]),
+    ],
+    realLife: ['Cooling of sweat on skin during summer', 'Water acting as coolant in car radiators'],
+    funFact: 'Even though ice melts at 0°C, absorbing extra latent heat keeps the temperature flat until melted!',
+  },
+  {
+    id: 'c10-ps-reflection-light',
+    title: 'Reflection of Light by Different Surfaces',
+    subject: 'physical-science',
+    sectionGroup: 'Physics',
+    categoryLabel: 'Physics · Class 10 AP SSC',
+    shortDesc: 'Laws of reflection, concave and convex spherical mirrors, ray diagrams, and mirror formula.',
+    accent: 'amber',
+    modelType: 'light-reflection',
+    staticIllustrationKind: 'light-and-optics',
+    definition: 'Curved mirrors (concave converging, convex diverging) reflect light according to the laws of reflection to form real or virtual images of varied sizes.',
+    properties: [
+      'Focal length f = R / 2 (half the radius of curvature).',
+      'Concave mirrors magnify close objects (dentist mirrors, headlights).',
+      'Convex mirrors give wide upright rear-view images for vehicles.',
+    ],
+    formulas: [
+      f('Mirror Formula', '1/f = 1/v + 1/u', [['f', 'Focal length'], ['v', 'Image dist'], ['u', 'Object dist']]),
+      f('Magnification', 'm = hᵢ / hₒ = −v / u', [['hᵢ, hₒ', 'Image & object heights']]),
+    ],
+    realLife: ['Solar cookers focusing sunlight with concave reflectors', 'Vehicle side-view convex safety mirrors'],
+    funFact: 'A spoon is a pocket optics lab: inside acts concave, outside acts convex!',
+  },
+  {
+    id: 'c10-ps-refraction-plane',
+    title: 'Refraction of Light at Plane Surfaces',
+    subject: 'physical-science',
+    sectionGroup: 'Physics',
+    categoryLabel: 'Physics · Class 10 AP SSC',
+    shortDesc: 'Refractive index, Snell’s law, bending through glass slabs, critical angle, and total internal reflection.',
+    accent: 'blue',
+    modelType: 'light-reflection',
+    staticIllustrationKind: 'refraction-plane',
+    definition: 'Refraction occurs when light changes speed and bends while crossing diagonally from one transparent medium (like air) into another (like water or glass).',
+    properties: [
+      'Refractive index n = c / v (speed in vacuum ÷ speed in medium).',
+      'Moving into a denser medium bends rays toward the normal.',
+      'Total internal reflection powers optical fibers and sparkling diamonds.',
+    ],
+    formulas: [
+      f('Snell’s Law', 'n₁ sin i = n₂ sin r', [['i', 'Angle of incidence'], ['r', 'Angle of refraction']]),
+      f('Refractive Index', 'n = c / v', [['c', '3 × 10⁸ m/s']]),
+    ],
+    realLife: ['Optical fiber high-speed internet cables', 'Mirages shimmering on hot summer roads'],
+    funFact: 'A diamond sparkles brilliantly because its tiny critical angle (~24.4°) traps light inside!',
+  },
+  {
+    id: 'c10-ps-human-eye',
+    title: 'Human Eye and Colourful World',
+    subject: 'physical-science',
+    sectionGroup: 'Physics',
+    categoryLabel: 'Physics · Class 10 AP SSC',
+    shortDesc: 'Eye anatomy, accommodation, myopia & hypermetropia correction, prism dispersion, and Tyndall scattering.',
+    accent: 'violet',
+    modelType: 'human-eye',
+    staticImage: IMG.humanEye,
+    definition: 'The human eye focuses light cleanly onto the retina via a flexible lens; glass prisms disperse sunlight into VIBGYOR while atmospheric scattering colors the sky blue.',
+    properties: [
+      'Myopia (near-sightedness) is corrected using concave lenses.',
+      'Hypermetropia (far-sightedness) is corrected using convex lenses.',
+      'Rayleigh scattering deflects short blue wavelengths across daytime skies.',
+    ],
+    realLife: ['Spectacles restoring clear vision', 'Rainbows formed by dispersion inside water droplets'],
+    funFact: 'Your brain automatically flips the upside-down image projected onto your retina!',
+  },
+  {
+    id: 'c10-ps-electric-current',
+    title: 'Electric Current',
+    subject: 'physical-science',
+    sectionGroup: 'Physics',
+    categoryLabel: 'Physics · Class 10 AP SSC',
+    shortDesc: 'Drift velocity, potential difference, Ohm’s law, series/parallel resistors, Kirchhoff laws, and power.',
+    accent: 'blue',
+    modelType: 'electric-circuit',
+    staticIllustrationKind: 'electric-circuits-gallery',
+    definition: 'Electric current is the net flow of electric charge per unit time driven by a potential difference across a conducting circuit.',
+    properties: [
+      'Ohm’s Law: V = I · R (at constant temperature).',
+      'Series resistance adds: R = R₁ + R₂; parallel: 1/R = 1/R₁ + 1/R₂.',
+      'Household circuits use parallel wiring so every device receives full voltage.',
+    ],
+    formulas: [
+      f('Ohm’s Law', 'V = I × R', [['V', 'Voltage (V)'], ['I', 'Current (A)'], ['R', 'Resistance (Ω)']]),
+      f('Electric Power', 'P = V × I = I²R', [['P', 'Power (Watts)']]),
+    ],
+    realLife: ['Home fuses & MCB circuit breakers', 'LED lighting saving electricity units (kWh)'],
+    funFact: '1 kilowatt-hour (kWh) equals 3.6 million Joules—one billing "unit" on your home meter!',
+  },
+  {
+    id: 'c10-ps-electromagnetism',
+    title: 'Electromagnetism',
+    subject: 'physical-science',
+    sectionGroup: 'Physics',
+    categoryLabel: 'Physics · Class 10 AP SSC',
+    shortDesc: 'Oersted experiment, magnetic field lines, solenoids, Fleming rules, motors, and Faraday induction.',
+    accent: 'violet',
+    modelType: 'magnetism',
+    staticIllustrationKind: 'magnetic-effects-current',
+    definition: 'Moving electric charges create magnetic fields, and changing magnetic flux induces electric currents—powering electric motors, transformers, and generators.',
+    properties: [
+      'Right-hand thumb rule finds magnetic field direction around wires.',
+      'Electric motors convert electrical energy into mechanical rotation.',
+      'Faraday’s law powers AC/DC generators in power stations.',
+    ],
+    formulas: [
+      f('Magnetic Force', 'F = B · I · L · sin θ', [['B', 'Magnetic flux density (Tesla)']]),
+    ],
+    realLife: ['Ceiling fans, mixer-grinders, and electric trains', 'Induction cooktops and MRI hospital scanners'],
+    funFact: 'Earth’s giant liquid iron core generates a protective magnetic shield against solar winds!',
+  },
+
+  // --- CHEMISTRY ---
+  {
+    id: 'c10-ps-periodic-table',
+    title: 'Classification of Elements – The Periodic Table',
+    subject: 'physical-science',
+    sectionGroup: 'Chemistry',
+    categoryLabel: 'Chemistry · Class 10 AP SSC',
+    shortDesc: 'Dobereiner, Newlands, Mendeleev, modern periodic law, periods/groups, and periodic trends.',
+    accent: 'teal',
+    modelType: 'atom',
+    staticImage: IMG.periodicTable,
+    definition: 'The Modern Periodic Table arranges elements by increasing atomic number Z into 7 horizontal periods and 18 vertical groups revealing repeating chemical properties.',
+    properties: [
+      'Elements in the same group share identical valence electrons.',
+      'Atomic radius decreases left-to-right across a period.',
+      'Metallic character decreases across a period and increases down a group.',
+    ],
+    realLife: ['Silicon (metalloid) powering smartphone microchips', 'Neon & Argon noble gases glowing inside lamps'],
+    funFact: 'Mendeleev even predicted properties of undiscovered elements like Germanium and Gallium!',
+  },
+  {
+    id: 'c10-ps-chemical-bonding',
+    title: 'Chemical Bonding',
+    subject: 'physical-science',
+    sectionGroup: 'Chemistry',
+    categoryLabel: 'Chemistry · Class 10 AP SSC',
+    shortDesc: 'Octet rule, Lewis dot structures, ionic (NaCl) & covalent (O₂, N₂, CH₄) bonds, and VSEPR shapes.',
+    accent: 'violet',
+    modelType: 'atom',
+    staticIllustrationKind: 'chemical-bonding',
+    definition: 'Atoms form ionic, covalent, or metallic bonds by transferring or sharing valence electrons to achieve stable noble-gas octet configurations.',
+    properties: [
+      'Ionic bonds transfer electrons between metals and non-metals (e.g., NaCl).',
+      'Covalent bonds share electron pairs (single H₂, double O₂, triple N₂).',
+      'VSEPR theory explains tetrahedral CH₄ (109.5°), pyramidal NH₃, and bent H₂O.',
+    ],
+    realLife: ['Common table salt crystals (ionic lattice)', 'Water molecules bonding life’s chemistry'],
+    funFact: 'Water’s bent shape (104.5°) makes ice less dense than liquid water so ponds freeze from the top!',
+  },
+  {
+    id: 'c10-ps-metallurgy',
+    title: 'Principles of Metallurgy',
+    subject: 'physical-science',
+    sectionGroup: 'Chemistry',
+    categoryLabel: 'Chemistry · Class 10 AP SSC',
+    shortDesc: 'Ores & minerals, concentration (froth flotation), roasting vs calcination, smelting, and refining.',
+    accent: 'amber',
+    modelType: 'atom',
+    staticIllustrationKind: 'metallurgy-furnace',
+    definition: 'Metallurgy extracts pure useful metals from natural mineral ores via concentration, chemical reduction, and purification/refining.',
+    properties: [
+      'Roasting heats sulfide ores in excess air; calcination heats carbonates without air.',
+      'Highly reactive metals (Na, Al) require electrolytic reduction.',
+      'Alloying (brass, bronze, steel) resists rust and boosts strength.',
+    ],
+    realLife: ['Steel girders for bridges and skyscrapers', 'Thermite reaction welding railway tracks cleanly'],
+    funFact: 'Pure gold is 24 karat—it is so soft that jewelry mixes small copper/silver for strength!',
+  },
+  {
+    id: 'c10-ps-carbon-compounds',
+    title: 'Carbon and Its Compounds',
+    subject: 'physical-science',
+    sectionGroup: 'Chemistry',
+    categoryLabel: 'Chemistry · Class 10 AP SSC',
+    shortDesc: 'Catenation, allotropes (diamond, graphite, fullerene), hydrocarbons, functional groups, and soaps.',
+    accent: 'blue',
+    modelType: 'atom',
+    staticImage: IMG.carbonCompounds,
+    definition: 'Carbon’s tetravalency and self-linking catenation create millions of organic molecules—from fuels and plastics to carbohydrates and DNA.',
+    properties: [
+      'Diamond (sp³) is hardest insulator; graphite (sp²) conducts electricity.',
+      'Homologous series differ by −CH₂− (alkanes, alkenes, alkynes).',
+      'Soap micelles trap oily dirt inside hydrophobic tails to rinse clean.',
+    ],
+    formulas: [
+      f('Hydrocarbon Series', 'Alkanes: CₙH₂ₙ₊₂ · Alkenes: CₙH₂ₙ · Alkynes: CₙH₂ₙ₋₂', [['n', 'Carbon count']]),
+    ],
+    realLife: ['LPG cooking gas (propane & butane)', 'Ethanol sanitizer and biodegradable soaps'],
+    funFact: 'Buckminsterfullerene (C₆₀) forms a hollow 60-carbon sphere shaped exactly like a football!',
+  },
+  {
+    id: 'c10-ps-chemical-reactions',
+    title: 'Chemical Reactions and Equations',
+    subject: 'physical-science',
+    sectionGroup: 'Chemistry',
+    categoryLabel: 'Chemistry · Class 10 AP SSC',
+    shortDesc: 'Balancing equations, combination, decomposition, displacement, double displacement, and redox.',
+    accent: 'coral',
+    modelType: 'atom',
+    staticImage: IMG.chemReactions,
+    definition: 'A chemical reaction rearranges bonds to produce new substances while conserving total atomic mass across reactants and products.',
+    properties: [
+      'Combination (A + B → AB) vs Decomposition (AB → A + B).',
+      'Oxidation gains oxygen/loses electrons; reduction loses oxygen/gains electrons.',
+      'Corrosion (rusting) and rancidity are slow everyday oxidations.',
+    ],
+    realLife: ['Airbag rapid inflation reactions', 'Photosynthesis converting CO₂ and water into glucose'],
+    funFact: 'Flushing potato-chip bags with inert nitrogen gas prevents oily rancidity!',
+  },
+  {
+    id: 'c10-ps-acids-bases-salts',
+    title: 'Acids, Bases and Salts',
+    subject: 'physical-science',
+    sectionGroup: 'Chemistry',
+    categoryLabel: 'Chemistry · Class 10 AP SSC',
+    shortDesc: 'Indicators, pH scale (0–14), neutralization, bleaching powder, baking soda, and Plaster of Paris.',
+    accent: 'teal',
+    modelType: 'atom',
+    staticImage: IMG.acidsBases,
+    definition: 'Acids produce H⁺(aq) ions (pH < 7), bases yield OH⁻(aq) ions (pH > 7), and neutralization yields salts and water at neutral pH 7.',
+    properties: [
+      'Neutralization: Acid + Base → Salt + Water.',
+      'Baking soda (NaHCO₃) acts as mild antacid and makes cakes fluffy.',
+      'Plaster of Paris (CaSO₄·½H₂O) sets hard into gypsum when mixed with water.',
+    ],
+    realLife: ['Toothpaste neutralizing mouth acids', 'Farmers treating acidic soil with quicklime'],
+    funFact: 'Your stomach produces hydrochloric acid strong enough to dissolve zinc—protected by mucus!',
+  },
+  {
+    id: 'c10-ps-structure-of-atoms',
+    title: 'Structure of Atoms',
+    subject: 'physical-science',
+    sectionGroup: 'Chemistry',
+    categoryLabel: 'Chemistry · Class 10 AP SSC',
+    shortDesc: 'Electromagnetic spectrum, Bohr model, quantum numbers, orbitals (s, p, d, f), and Aufbau rule.',
+    accent: 'violet',
+    modelType: 'atom',
+    staticIllustrationKind: 'atoms-and-molecules',
+    definition: 'Modern quantum mechanics describes electrons occupying quantized energy shells and probability orbitals governed by four quantum numbers (n, l, m, s).',
+    properties: [
+      'Aufbau fills lower-energy orbitals first (1s < 2s < 2p < 3s < 3p < 4s).',
+      'Pauli Exclusion: max 2 electrons with opposite spins per orbital.',
+      'Hund’s Rule pairs electrons only after every degenerate orbital has one.',
+    ],
+    formulas: [
+      f('Max Electrons in Shell', '2n²', [['n', 'Principal quantum number']]),
+      f('Wave Relation', 'c = ν · λ', [['ν', 'Frequency'], ['λ', 'Wavelength']]),
+    ],
+    realLife: ['Neon signs glowing in signature colors', 'Medical X-rays and lasers'],
+    funFact: 'If an atom’s nucleus were the size of a marble, its electrons would orbit a stadium away!',
+  },
+];
+
+// =====================================================================
+//  3. CLASS 10 – BIOLOGY (10 EXACT AP SSC CHAPTERS)
+// =====================================================================
+
+const BIOLOGY_CLASS_10: Class10TopicSeed[] = [
+  {
+    id: 'c10-bio-nutrition',
+    title: 'Nutrition',
+    subject: 'biology',
+    categoryLabel: 'Class 10 · AP SSC Biology Ch 1',
+    shortDesc: 'Autotrophic photosynthesis, leaf anatomy, heterotrophic nutrition, and the human digestive system.',
+    accent: 'coral',
+    modelType: 'human-digestive-system',
+    staticImage: IMG.digestive,
+    definition: 'Nutrition supplies organisms with raw energy and building blocks—through photosynthesis in green plants and ingestion/digestion across the human alimentary canal.',
+    properties: [
+      'Salivary amylase digests starch; pepsin breaks proteins in stomach acid.',
+      'Liver secretes bile to emulsify fats; pancreas supplies digestive enzymes.',
+      'Tiny villi inside the small intestine absorb nutrients directly into blood.',
+    ],
+    formulas: [
+      f('Photosynthesis', '6CO₂ + 12H₂O → C₆H₁₂O₆ + 6O₂ + 6H₂O', [['Light', 'Chlorophyll & sunlight']]),
+    ],
+    realLife: ['Balanced diet preventing deficiency diseases like kwashiorkor', 'Hydroponic sunlit farming'],
+    funFact: 'Your small intestine stretches roughly 6 meters—neatly folded inside your abdomen!',
+  },
+  {
+    id: 'c10-bio-respiration',
+    title: 'Respiration',
+    subject: 'biology',
+    categoryLabel: 'Class 10 · AP SSC Biology Ch 2',
+    shortDesc: 'Human respiratory pathway, alveoli gas exchange, aerobic vs anaerobic respiration, and ATP.',
+    accent: 'blue',
+    modelType: 'human-respiratory-system',
+    staticImage: IMG.humanLungs,
+    definition: 'Respiration oxidizes glucose inside cells to release usable ATP energy while exchanging oxygen and carbon dioxide across delicate lung alveoli.',
+    properties: [
+      'Inhalation flattens the diaphragm downward to expand chest volume.',
+      'Aerobic respiration produces ~38 ATP; anaerobic yields lactic acid or ethanol.',
+      'Plants exchange gases through leaf stomata and woody stem lenticels.',
+    ],
+    realLife: ['Deep breathing exercises during athletics', 'Yeast fermentation baking soft bread'],
+    funFact: 'Your two lungs hold around 300 million microscopic alveoli—covering a tennis court in area!',
+  },
+  {
+    id: 'c10-bio-transportation',
+    title: 'Transportation',
+    subject: 'biology',
+    categoryLabel: 'Class 10 · AP SSC Biology Ch 3',
+    shortDesc: 'Internal structure of the human heart, double circulation, blood vessels, lymph, and xylem/phloem.',
+    accent: 'coral',
+    modelType: 'human-heart',
+    staticImage: IMG.humanHeart,
+    definition: 'Transportation delivers oxygen, water, hormones, and nutrients across the body via the 4-chambered heart and vascular network, and via xylem/phloem in plants.',
+    properties: [
+      'Left ventricle has thickest muscle to pump blood through the aorta.',
+      'Double circulation keeps oxygenated and deoxygenated blood separated.',
+      'Xylem moves water upward; phloem transports dissolved food both ways.',
+    ],
+    realLife: ['Measuring pulse & blood pressure (120/80 mmHg)', 'Blood donation saving emergency patients'],
+    funFact: 'Your heart beats about 100,000 times daily without ever taking a rest!',
+  },
+  {
+    id: 'c10-bio-excretion',
+    title: 'Excretion',
+    subject: 'biology',
+    categoryLabel: 'Class 10 · AP SSC Biology Ch 4',
+    shortDesc: 'Human urinary system, kidneys, nephron filtration units, dialysis, and plant waste excretion.',
+    accent: 'amber',
+    modelType: 'human-body-systems',
+    staticImage: IMG.excretion,
+    definition: 'Excretion removes toxic metabolic wastes like urea and excess salts from blood through two bean-shaped kidneys housing millions of filtering nephrons.',
+    properties: [
+      'Each kidney contains ~1 million nephrons performing filtration & reabsorption.',
+      'Ureters carry urine from kidneys to the muscular urinary bladder.',
+      'Artificial kidney (hemodialysis) supports patients when kidneys fail.',
+    ],
+    realLife: ['Staying hydrated to protect healthy kidneys', 'Plant gums, resins, and latex harvested as useful products'],
+    funFact: 'Your kidneys filter nearly 180 liters of fluid daily, concentrating it to ~1.5 liters of urine!',
+  },
+  {
+    id: 'c10-bio-coordination',
+    title: 'Coordination',
+    subject: 'biology',
+    categoryLabel: 'Class 10 · AP SSC Biology Ch 5',
+    shortDesc: 'Structure of the human brain (fore, mid, hind), neurons, endocrine glands, and plant tropisms.',
+    accent: 'violet',
+    modelType: 'brain',
+    staticImage: IMG.brain,
+    definition: 'Coordination integrates rapid electrical signals via the brain and nerves with steady chemical hormones from endocrine glands to keep organs working harmoniously.',
+    properties: [
+      'Cerebrum governs thinking & memory; cerebellum coordinates posture & balance.',
+      'Medulla oblongata controls heartbeat, breathing, and swallowing automatically.',
+      'Plant hormones (auxin, gibberellin, cytokinin) guide phototropism & growth.',
+    ],
+    realLife: ['Adrenaline boosting readiness during emergencies', 'Insulin regulating daily blood sugar'],
+    funFact: 'Even though the brain is only 2% of body weight, it uses about 20% of your oxygen!',
+  },
+  {
+    id: 'c10-bio-reproduction',
+    title: 'Reproduction',
+    subject: 'biology',
+    categoryLabel: 'Class 10 · AP SSC Biology Ch 6',
+    shortDesc: 'Asexual modes, pollination & flower anatomy, double fertilization, cell division, and human reproduction.',
+    accent: 'coral',
+    modelType: 'plant-cell',
+    staticImage: IMG.reproduction,
+    definition: 'Reproduction ensures the continuity of species through asexual cloning (budding, fission, fragmentation) or sexual fusion of gametes in flowers and animals.',
+    properties: [
+      'Stamen (anther & filament) makes pollen; pistil (stigma, style, ovary) holds ovules.',
+      'Double fertilization inside ovules forms both embryo and nutrient endosperm.',
+      'Mitosis supports growth; meiosis halves chromosome count for gametes.',
+    ],
+    realLife: ['Grafting & tissue culture growing disease-free mangoes', 'Bees sustaining crops via pollination'],
+    funFact: 'A single sunflower head actually packs hundreds of tiny individual florets together!',
+  },
+  {
+    id: 'c10-bio-coordination-life-process',
+    title: 'Coordination in the Life Process',
+    subject: 'biology',
+    categoryLabel: 'Class 10 · AP SSC Biology Ch 7',
+    shortDesc: 'Hunger signals, taste-smell coordination, peristalsis, spinal reflex arcs, and neural-digestive harmony.',
+    accent: 'blue',
+    modelType: 'nervous-system',
+    staticImage: IMG.nervous,
+    definition: 'Every vital process—hunger, salivation, chewing, swallowing, peristalsis, and protective reflex arcs—depends on tight feedback loops between nerves and hormones.',
+    properties: [
+      'Ghrelin hormone triggers hunger; leptin signals fullness to the brain.',
+      'Autonomic enteric nerves push food smoothly along via wave-like peristalsis.',
+      'Reflex arcs bypass conscious brain delays for instant hand-pull safety.',
+    ],
+    realLife: ['Smelling delicious food instantly triggering saliva release', 'Fast blink reflex protecting eyes from dust'],
+    funFact: 'Your digestive tract holds its own mini nerve network often nicknamed the "second brain"!',
+  },
+  {
+    id: 'c10-bio-heredity',
+    title: 'Heredity',
+    subject: 'biology',
+    categoryLabel: 'Class 10 · AP SSC Biology Ch 8',
+    shortDesc: 'Mendel’s monohybrid & dihybrid crosses, DNA double helix, chromosomes, sex determination, and evolution.',
+    accent: 'violet',
+    modelType: 'atom',
+    staticImage: IMG.heredity,
+    definition: 'Heredity transmits genetic traits from parents to offspring through DNA coiled into chromosomes, following Mendelian dominance and independent assortment.',
+    properties: [
+      'Mendel’s monohybrid ratio: 3:1 phenotypic; 1:2:1 genotypic.',
+      'Humans inherit 46 chromosomes (22 autosome pairs + XX or XY pair).',
+      'Natural selection & genetic variation drive long-term evolution.',
+    ],
+    realLife: ['Forensic DNA fingerprinting and paternity tests', 'Breeding drought-tolerant rice varieties'],
+    funFact: 'Unfolded DNA from every cell in your body would stretch back and forth to Pluto!',
+  },
+  {
+    id: 'c10-bio-our-environment',
+    title: 'Our Environment',
+    subject: 'biology',
+    categoryLabel: 'Class 10 · AP SSC Biology Ch 9',
+    shortDesc: 'Biotic/abiotic ecosystems, food chains & food webs, 10% energy rule, pyramids, and bioaccumulation.',
+    accent: 'teal',
+    modelType: 'continents',
+    staticImage: IMG.ecosystem,
+    definition: 'An ecosystem links living biotic organisms (producers, consumers, decomposers) with non-living abiotic surroundings (sunlight, air, soil, water).',
+    properties: [
+      'Only ~10% of energy transfers up each trophic level (90% lost as heat).',
+      'Biomagnification concentrates persistent pesticides highest in apex predators.',
+      'Ecological pyramids represent numbers, biomass, and unidirectional energy flow.',
+    ],
+    realLife: ['Composting organic kitchen waste to restore soil', 'Saving wetlands as natural bird sanctuaries'],
+    funFact: 'Decomposers like fungi and bacteria quietly recycle every fallen leaf back into soil nutrients!',
+  },
+  {
+    id: 'c10-bio-natural-resources',
+    title: 'Natural Resources',
+    subject: 'biology',
+    categoryLabel: 'Class 10 · AP SSC Biology Ch 10',
+    shortDesc: 'Renewable vs non-renewable resources, rainwater harvesting, sustainable forestry, and 4R conservation.',
+    accent: 'teal',
+    modelType: 'earth-structure',
+    staticIllustrationKind: 'natural-resources',
+    definition: 'Natural resources—water, forests, soil, wildlife, fossil fuels, and sunlight—sustain human life and must be managed sustainably for future generations.',
+    properties: [
+      '4Rs principle: Reduce, Reuse, Recycle, Recover.',
+      'Watershed management & check dams recharge village groundwater.',
+      'Renewable energy (solar, wind, biogas) cuts greenhouse carbon emissions.',
+    ],
+    realLife: ['Rooftop rainwater harvesting in Andhra Pradesh homes', 'Community forestry protecting biodiversity'],
+    funFact: 'Recycled aluminum cans save up to 95% of the energy needed to mine brand-new aluminum!',
+  },
+];
+
+// =====================================================================
+//  4. CLASS 10 – SOCIAL STUDIES (Geography 4 + History 2 + Civics 2 + Economics 5)
+// =====================================================================
+
+const SOCIAL_CLASS_10: Class10TopicSeed[] = [
+  // --- GEOGRAPHY ---
+  {
+    id: 'c10-ss-special-industries',
+    title: 'Types and Description of Special Industries',
+    subject: 'social-studies',
+    sectionGroup: 'Geography',
+    socialStrand: 'Geography',
+    timelineOrScale: 'Industrial Geography',
+    categoryLabel: 'Geography · Class 10 AP SSC',
+    shortDesc: 'Classification of agro-based, mineral-based, forest-based, and high-tech special industries across India.',
+    accent: 'amber',
+    modelType: 'economics',
+    staticIllustrationKind: 'special-industries',
+    definition: 'Special industries convert raw natural inputs into finished high-value goods—ranging from iron & steel and cotton textiles to pharmaceuticals, cement, and software hubs.',
+    properties: [
+      'Agro-based: cotton, sugar, jute, edible oils.',
+      'Mineral-based: iron & steel, aluminum, cement, petrochemicals.',
+      'Location factors: raw material proximity, power, water, labor, and market.',
+    ],
+    realLife: ['Visakhapatnam Steel Plant along Andhra’s coast', 'Software parks generating skilled employment'],
+    funFact: 'Iron and steel is called the "backbone of modern industry" because every machine relies on it!',
+  },
+  {
+    id: 'c10-ss-transport',
+    title: 'Transport – Utility and Types',
+    subject: 'social-studies',
+    sectionGroup: 'Geography',
+    socialStrand: 'Geography',
+    timelineOrScale: 'Land · Water · Air',
+    categoryLabel: 'Geography · Class 10 AP SSC',
+    shortDesc: 'Role of roadways, railways, pipelines, waterways, and airways connecting markets and communities.',
+    accent: 'blue',
+    modelType: 'geography',
+    staticIllustrationKind: 'transport-network',
+    definition: 'Transport serves as the lifeline of the economy—moving people, agricultural harvests, raw ores, and export goods efficiently across land, sea, and air.',
+    properties: [
+      'Roadways deliver door-to-door flexibility; railways haul bulk goods cheaply.',
+      'Waterways carry heavy international trade at lowest fuel cost per ton.',
+      'Airways link distant cities and emergency relief rapidly.',
+    ],
+    realLife: ['National Highways & Golden Quadrilateral corridors', 'Coastal cargo ports boosting regional trade'],
+    funFact: 'Indian Railways is among the world’s largest single rail networks moving millions every day!',
+  },
+  {
+    id: 'c10-ss-india-resources',
+    title: 'India Resources',
+    subject: 'social-studies',
+    sectionGroup: 'Geography',
+    socialStrand: 'Geography',
+    timelineOrScale: 'Water · Minerals · Energy',
+    categoryLabel: 'Geography · Class 10 AP SSC',
+    shortDesc: 'Distribution of India’s soil, forest, water, coal, iron ore, petroleum, and solar/wind energy resources.',
+    accent: 'teal',
+    modelType: 'continents',
+    staticIllustrationKind: 'india-resources-map',
+    definition: 'India possesses rich regional diversity in alluvial and black soils, major river basins, iron/bauxite/coal belts, and rapidly expanding renewable solar and wind energy.',
+    properties: [
+      'Northern Plains supply fertile food crops; Deccan yields minerals & cotton.',
+      'Coal, petroleum, and natural gas are non-renewable conventional fuels.',
+      'Solar, wind, hydro, and tidal power drive sustainable green energy.',
+    ],
+    realLife: ['Godavari and Krishna river basins supporting AP agriculture', 'Solar parks across Rayalaseema'],
+    funFact: 'India ranks among the leading countries worldwide in installed solar energy capacity!',
+  },
+  {
+    id: 'c10-ss-natural-calamities',
+    title: 'Natural Calamities',
+    subject: 'social-studies',
+    sectionGroup: 'Geography',
+    socialStrand: 'Geography',
+    timelineOrScale: 'Disaster Management',
+    categoryLabel: 'Geography · Class 10 AP SSC',
+    shortDesc: 'Causes, warning systems, mitigation, and preparedness for cyclones, floods, droughts, and earthquakes.',
+    accent: 'coral',
+    modelType: 'natural-calamities',
+    staticImage: IMG.naturalCalamities,
+    definition: 'Natural calamities like cyclones, earthquakes, floods, droughts, and volcanic eruptions impact human life; early alerts and smart disaster preparedness drastically lower risk.',
+    properties: [
+      'Bay of Bengal cyclones demand coastal early-warning shelters & evacuation plans.',
+      'Seismic-resistant building designs save lives during earthquakes.',
+      'Preparedness cycle: Prevention, Mitigation, Readiness, Response, Recovery.',
+    ],
+    realLife: ['Satellite cyclone tracking saving coastal communities', 'Emergency first-aid kits & school mock drills'],
+    funFact: 'Coastal mangrove forests act as living green walls that absorb powerful storm waves!',
+  },
+
+  // --- HISTORY ---
+  {
+    id: 'c10-ss-first-struggle',
+    title: 'First Struggle for Freedom',
+    subject: 'social-studies',
+    sectionGroup: 'History',
+    socialStrand: 'History',
+    timelineOrScale: '1857 CE',
+    categoryLabel: 'History · Class 10 AP SSC',
+    shortDesc: 'Causes, key leaders (Rani Lakshmibai, Mangal Pandey, Tatya Tope), events, and impact of 1857.',
+    accent: 'amber',
+    modelType: 'revolt-1857',
+    staticImage: IMG.revolt1857,
+    definition: 'The Revolt of 1857—often remembered as India’s First War of Independence—united soldiers, farmers, and rulers against colonial policies, sparking lasting national awakening.',
+    properties: [
+      'Political (Doctrine of Lapse), economic, social, and immediate cartridge causes.',
+      'Key centers: Meerut, Delhi, Kanpur, Jhansi, Lucknow, and Bihar.',
+      'Led directly to the end of East India Company rule in 1858.',
+    ],
+    realLife: ['Inspired generations of later freedom fighters', 'Highlighted the power of shared national unity'],
+    funFact: 'Rani Lakshmibai of Jhansi became an enduring symbol of courage across Indian history!',
+  },
+  {
+    id: 'c10-ss-freedom-events',
+    title: 'Important Events of the Indian Struggle for Independence',
+    subject: 'social-studies',
+    sectionGroup: 'History',
+    socialStrand: 'History',
+    timelineOrScale: '1885 – 1947 CE',
+    categoryLabel: 'History · Class 10 AP SSC',
+    shortDesc: 'INC founding, Swadeshi, Non-Cooperation, Dandi March, Quit India (1942), INA, and Independence.',
+    accent: 'teal',
+    modelType: 'indian-freedom-movement',
+    staticImage: IMG.freedom,
+    definition: 'Between 1885 and 1947, mass movements across India—combining Gandhian Satyagraha, revolutionary courage, and regional unity—achieved freedom on August 15, 1947.',
+    properties: [
+      '1920 Non-Cooperation · 1930 Civil Disobedience & Dandi Salt March.',
+      '1942 Quit India Movement · Indian National Army (INA) mobilization.',
+      'Andhra heroes included Alluri Sitarama Raju and Tanguturi Prakasam.',
+    ],
+    realLife: ['Constitutional rights and democratic self-rule enjoyed today', 'Peaceful civic protest traditions worldwide'],
+    funFact: 'The 240-mile Dandi Salt March peacefully galvanized millions across India around a pinch of salt!',
+  },
+
+  // --- CIVICS ---
+  {
+    id: 'c10-ss-kashmir-neighbours',
+    title: "Kashmir Problem and India's Relation with Neighbouring Countries",
+    subject: 'social-studies',
+    sectionGroup: 'Civics',
+    socialStrand: 'Civics',
+    timelineOrScale: 'Foreign Policy',
+    categoryLabel: 'Civics · Class 10 AP SSC',
+    shortDesc: 'India’s peaceful Panchsheel foreign policy, Kashmir history, and relations with SAARC neighbours.',
+    accent: 'blue',
+    modelType: 'south-asia-neighbours',
+    definition: 'India’s foreign policy champions peaceful coexistence (Panchsheel), mutual respect, trade cooperation, and diplomatic resolution across South Asia.',
+    properties: [
+      'Five Panchsheel principles promote sovereignty and non-interference.',
+      'Diplomatic & cultural ties connect India with Nepal, Bhutan, Sri Lanka, Bangladesh, China & Pakistan.',
+      'SAARC fosters regional trade, disaster response, and education links.',
+    ],
+    realLife: ['Cross-border trade and disaster relief partnerships', 'Cultural and educational exchange programs'],
+    funFact: 'Panchsheel derives from five ancient principles symbolizing peace and mutual harmony!',
+  },
+  {
+    id: 'c10-ss-federal-system',
+    title: 'Federal System',
+    subject: 'social-studies',
+    sectionGroup: 'Civics',
+    socialStrand: 'Civics',
+    timelineOrScale: 'Constitution of India',
+    categoryLabel: 'Civics · Class 10 AP SSC',
+    shortDesc: 'Division of powers (Union, State & Concurrent Lists), independent judiciary, and cooperative federalism.',
+    accent: 'violet',
+    modelType: 'civics',
+    staticIllustrationKind: 'federal-system',
+    definition: 'India’s federal system shares constitutional powers across Union, State, and Local governments—balancing strong national unity with vibrant regional diversity.',
+    properties: [
+      'Union List (defence, railways, currency) · State List (police, health, agriculture).',
+      'Concurrent List (education, forests) shared by both levels.',
+      'Independent Supreme Court settles Centre–State constitutional disputes.',
+    ],
+    realLife: ['State governments managing local schools & hospitals', 'Unified national railways and currency across 28 states'],
+    funFact: 'The 73rd and 74th Amendments strengthened Panchayats and Municipalities as the third tier!',
+  },
+
+  // --- ECONOMICS ---
+  {
+    id: 'c10-ss-economic-development',
+    title: 'The Ancient and Modern Concept of Economic Development',
+    subject: 'social-studies',
+    sectionGroup: 'Economics',
+    socialStrand: 'Economics',
+    timelineOrScale: 'GDP to HDI',
+    categoryLabel: 'Economics · Class 10 AP SSC',
+    shortDesc: 'Compare traditional income-only growth against modern inclusive human & sustainable development.',
+    accent: 'teal',
+    modelType: 'economics',
+    staticIllustrationKind: 'economics-market',
+    definition: 'Modern economic development looks beyond raw GDP income to measure literacy, healthcare, life expectancy, equality, and long-term environmental sustainability.',
+    properties: [
+      'Ancient view emphasized community prosperity, ethical trade, and self-reliance.',
+      'Modern HDI combines income, education years, and health longevity.',
+      'Sustainable development protects resources for future generations.',
+    ],
+    realLife: ['Public schools & clean water lifting regional well-being', 'Comparing states on literacy alongside per-capita income'],
+    funFact: 'Two regions with equal income can differ hugely in well-being depending on health and education!',
+  },
+  {
+    id: 'c10-ss-service-sector',
+    title: 'Service Sector',
+    subject: 'social-studies',
+    sectionGroup: 'Economics',
+    socialStrand: 'Economics',
+    timelineOrScale: 'Tertiary Economy',
+    categoryLabel: 'Economics · Class 10 AP SSC',
+    shortDesc: 'Role of banking, IT, healthcare, education, transport, and telecom in India’s GDP and jobs.',
+    accent: 'blue',
+    modelType: 'economics',
+    staticIllustrationKind: 'service-sector',
+    definition: 'The tertiary or service sector delivers intangible value—education, hospitals, banking, digital IT, telecom, and logistics—powering modern economic growth.',
+    properties: [
+      'Supports primary (agriculture) and secondary (manufacturing) sectors.',
+      'Fastest-growing contributor to India’s national GDP.',
+      'Digital banking (UPI) and software exports drive global connectivity.',
+    ],
+    realLife: ['Online payments, hospitals, schools, and rail ticketing', 'IT hubs creating high-skill careers'],
+    funFact: 'Over half of India’s annual economic output today comes from the service sector!',
+  },
+  {
+    id: 'c10-ss-consumer-awareness',
+    title: 'Consumer Awareness',
+    subject: 'social-studies',
+    sectionGroup: 'Economics',
+    socialStrand: 'Economics',
+    timelineOrScale: 'Consumer Rights',
+    categoryLabel: 'Economics · Class 10 AP SSC',
+    shortDesc: 'Six consumer rights, ISI/Agmark/Hallmark labels, MRP checks, and District/State/National forums.',
+    accent: 'amber',
+    modelType: 'civics',
+    staticIllustrationKind: 'consumer-awareness',
+    definition: 'Consumer awareness empowers citizens to demand safe, fairly priced, honest-quality goods and seek justice through consumer protection courts.',
+    properties: [
+      'Rights: Safety, Information, Choice, Hearing, Redressal, Education.',
+      'Always verify MRP, expiry date, ISI, Agmark, and BIS Hallmark logos.',
+      'Three-tier grievance forums: District, State, and National Commissions.',
+    ],
+    realLife: ['Saving purchase bills/receipts for warranty claims', 'Checking nutrition & expiry labels before buying'],
+    funFact: 'India observes National Consumer Day every year on December 24!',
+  },
+  {
+    id: 'c10-ss-economic-system',
+    title: 'Economic System',
+    subject: 'social-studies',
+    sectionGroup: 'Economics',
+    socialStrand: 'Economics',
+    timelineOrScale: 'Capitalist · Socialist · Mixed',
+    categoryLabel: 'Economics · Class 10 AP SSC',
+    shortDesc: 'Compare capitalist market economies, socialist planned systems, and India’s mixed economy model.',
+    accent: 'violet',
+    modelType: 'economic-systems',
+    definition: 'An economic system decides what to produce, how to produce it, and how to distribute goods fairly across society—via market freedom, public planning, or a blend of both.',
+    properties: [
+      'Capitalist: private ownership & market-driven supply/demand.',
+      'Socialist: public ownership focusing on equal social welfare.',
+      'Mixed Economy (India): private enterprise balanced with public welfare services.',
+    ],
+    realLife: ['Private tech companies operating beside public railways & schools', 'Public Distribution System (PDS) supporting families'],
+    funFact: 'Most thriving modern economies adopt a balanced mixed model combining growth with fairness!',
+  },
+  {
+    id: 'c10-ss-social-challenges',
+    title: 'Increase in Population, Unemployment, Communalism, Terrorism and Drug Addiction',
+    subject: 'social-studies',
+    sectionGroup: 'Economics',
+    socialStrand: 'Economics',
+    timelineOrScale: 'National Challenges',
+    categoryLabel: 'Economics · Class 10 AP SSC',
+    shortDesc: 'Causes, social impacts, and citizen/policy solutions for key socio-economic challenges facing India.',
+    accent: 'coral',
+    modelType: 'civics',
+    staticIllustrationKind: 'social-challenges',
+    definition: 'Rapid population pressure, unemployment, communal disharmony, terrorism, and substance abuse pose major barriers to inclusive progress—addressed through education, skills, law, and unity.',
+    properties: [
+      'Skill training, startups, and rural infrastructure tackle unemployment.',
+      'Quality education, awareness, and secular harmony weaken communal tension.',
+      'Youth sports, counseling, and strict enforcement prevent drug addiction.',
+    ],
+    realLife: ['Vocational skilling turning youth into a demographic strength', 'Community harmony festivals uniting neighborhoods'],
+    funFact: 'When educated and skilled, a young population becomes a nation’s greatest economic asset!',
+  },
+];
+
+export const CLASS_10_AP_TOPICS: Class10TopicSeed[] = [
+  ...MATH_CLASS_10,
+  ...PHYSICAL_SCIENCE_CLASS_10,
+  ...BIOLOGY_CLASS_10,
+  ...SOCIAL_CLASS_10,
+];
+
+export function buildClass10Topic(seed: Class10TopicSeed): Topic {
+  const isMath = seed.subject === 'mathematics';
+  const isSocial = seed.subject === 'social-studies';
+  return {
+    id: seed.id,
+    title: seed.title,
+    subject: seed.subject,
+    sectionGroup: seed.sectionGroup,
+    categoryLabel: seed.categoryLabel,
+    shortDesc: seed.shortDesc,
+    accent: seed.accent,
+    modelType: seed.modelType,
+    modelHint: isMath
+      ? 'Drag to rotate 360° · Use Lines & Labels buttons to inspect dimensions'
+      : 'Explore the labeled visual or switch to 360° Interactive View',
+    staticImage: seed.staticImage,
+    staticImageAlt: seed.staticImage ? `${seed.title} educational visual` : undefined,
+    staticIllustrationKind: seed.staticIllustrationKind,
+    classBands: ['9-10'],
+    definition: seed.definition,
+    classNotes: {
+      '1-5': seed.shortDesc,
+      '6-8': seed.definition,
+      '9-10': `${seed.definition} ${seed.properties[0] ?? ''}`.trim(),
+    },
+    properties: seed.properties,
+    formulas: seed.formulas ?? [],
+    examples:
+      seed.examples ??
+      seed.properties.slice(0, 2).map((p, i) => ({
+        title: `Key Concept ${i + 1}`,
+        problem: p,
+        steps: [],
+        answer: seed.title,
+      })),
+    realLife: seed.realLife ?? [],
+    funFact: seed.funFact,
+    diagram: {
+      type: 'comparison-bars',
+      title: seed.title,
+      caption: seed.categoryLabel,
+      items: seed.properties.slice(0, 3).map((p, i) => ({
+        label: `Key Point ${i + 1}`,
+        value: seed.sectionGroup ?? seed.title.split(' ')[0],
+        detail: p,
+        accent: (['blue', 'violet', 'teal'] as const)[i % 3],
+      })),
+    },
+    recommendedParts: [],
+    socialMeta: isSocial
+      ? {
+          strand: seed.socialStrand ?? 'Geography',
+          timelineOrScale: seed.timelineOrScale ?? seed.categoryLabel,
+          keyTerms: seed.properties.slice(0, 3).map((p, i) => ({
+            term: `Key Concept ${i + 1}`,
+            meaning: p,
+          })),
+        }
+      : undefined,
+  };
+}

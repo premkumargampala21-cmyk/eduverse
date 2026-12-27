@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Calm academic palette: 60% soft neutral, 30% slate surfaces, 10% primary + accent */
+  --color-canvas: #f4f6fb;
+  --color-canvas-muted: #edf1f8;
+  --color-surface: #ffffff;
+  --color-border-hairline: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+
+  --color-ink-deep: #0f172a;
+  --color-ink-body: #334155;
+  --color-ink-muted: #475569;
+  --color-ink-subtle: #64748b;
+
+  --color-primary: #1e40af;
+  --color-primary-hover: #1e3a8a;
+  --color-primary-soft: #eff6ff;
+
+  --color-accent: #0f766e;
+  --color-accent-soft: #f0fdfa;
+}
+
+@layer base {
+  html,
+  body {
+    min-height: 100%;
+    font-family: var(--font-sans);
+    color: var(--color-ink-deep);
+    background-color: var(--color-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.edu-surface {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+
+.edu-surface-solid {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.edu-card-lift {
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.edu-card-lift:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 6px 18px -8px rgba(15, 23, 42, 0.12);
+}
+
+.edu-formula {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft subtle scrollbars */
+.edu-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.edu-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.edu-scroll::-webkit-scrollbar-thumb {
+  background: rgba(30, 64, 175, 0.2);
+  border-radius: 9999px;
+}
+
+.edu-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(30, 64, 175, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edu-card-lift,
+  .edu-card-lift:hover {
+    transition: none;
+    box-shadow: none;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "EDUVERSE",
+  "description": "Learn Everything in 3D — an interactive 3D educational universe with Three.js models, quizzes, progress tracking, and a Gemini-powered AI tutor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
